@@ -23,7 +23,7 @@ Mark a phase `[x]` when its PR is open and its checks pass, so a fresh iteration
 
 1. [x] Foundation: project, Worker with static assets, Stop types and placeholder Stop data.
 2. [x] **Design every screen with the user in Pencil.** Do not start the Ralph loop until the user approves. Screens: Welcome, Mission intro, Puzzle with Pointer, Arrival moment (the congratulation before each Reveal), Reveal, last-Stop congratulation, final screen, each "Having trouble" ladder step, Admin modal, photo capture. First settle the visual direction (palette, type, how much floral).
-3. [ ] Core hunt: state machine, Welcome, Puzzle and Clue, Reveal, Boxes counter, a manual "I'm here" button, `localStorage` restore.
+3. [x] Core hunt: state machine, Welcome, Puzzle and Clue, Reveal, Boxes counter, a manual "I'm here" button, `localStorage` restore.
 4. [ ] Pointer: GPS, distance, bearing, compass, Arrival rule, "Refresh location".
 5. [ ] Fallbacks and Admin mode: Code, Master code, Admin modal, Capture here.
 6. [ ] Resilience: service worker, update check, Reveal preload, on-device log.
