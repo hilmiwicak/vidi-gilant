@@ -2,11 +2,13 @@ import { FlowerLilyWhite, FlowerRedGold } from '../components/Art';
 import { ButtonPrimary } from '../components/ButtonPrimary';
 import { Icon } from '../components/Icon';
 import { Ornament, OrnamentBox, Screen } from '../components/Screen';
+import type { CounterProps } from '../components/Screen';
 
 /** The "Heading to the last Stop" frame, shown before the dinner's Puzzle. */
-export function HeadingToLastStop({ onContinue }: { onContinue: () => void }) {
+export function HeadingToLastStop({ counter, onContinue }: { counter: CounterProps; onContinue: () => void }) {
   return (
     <Screen
+      counter={counter}
       ornaments={
         <>
           <OrnamentBox x={290} y={66}>

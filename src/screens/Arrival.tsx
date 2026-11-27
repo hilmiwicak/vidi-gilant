@@ -3,17 +3,20 @@ import { ButtonPrimary } from '../components/ButtonPrimary';
 import { Icon } from '../components/Icon';
 import { Ornament, OrnamentBox, Screen } from '../components/Screen';
 import { shortStopName } from '../hunt/format';
+import type { CounterProps } from '../components/Screen';
 import type { Stop } from '../hunt/types';
 
 type ArrivalProps = {
   stop: Stop;
+  counter: CounterProps;
   onContinue: () => void;
 };
 
 /** Arrival, the approved "Arrival" frame. The Stop name is revealed here. */
-export function Arrival({ stop, onContinue }: ArrivalProps) {
+export function Arrival({ stop, counter, onContinue }: ArrivalProps) {
   return (
     <Screen
+      counter={counter}
       ornaments={
         <>
           <Ornament icon="star" x={310} y={160} size={30} tone="gold" rotate={12} />

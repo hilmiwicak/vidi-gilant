@@ -2,11 +2,13 @@ import { FlowerLilyWhite, FlowerRedGold } from '../components/Art';
 import { ButtonPrimary } from '../components/ButtonPrimary';
 import { Icon } from '../components/Icon';
 import { Ornament, OrnamentBox, Screen } from '../components/Screen';
+import type { CounterProps } from '../components/Screen';
 
 /** Last-Stop congratulation Stage 3, the approved "Once again..." frame. */
-export function LastStopOnceAgain({ onContinue }: { onContinue: () => void }) {
+export function LastStopOnceAgain({ counter, onContinue }: { counter: CounterProps; onContinue: () => void }) {
   return (
     <Screen
+      counter={counter}
       ornaments={
         <>
           <OrnamentBox x={-60} y={66}>

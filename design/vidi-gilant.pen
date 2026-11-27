@@ -1,5 +1,5 @@
 {
-  "version": "2.21",
+  "version": "2.25",
   "children": [
     {
       "type": "frame",
@@ -4329,7 +4329,7 @@
       "id": "xJ4oB",
       "x": 880,
       "y": 3847,
-      "name": "Puzzle - Plan B Puzzle (counter hidden)",
+      "name": "Puzzle - Plan B Puzzle",
       "clip": true,
       "width": 390,
       "fill": "$ground",
@@ -4498,6 +4498,15 @@
           ]
         },
         {
+          "id": "Nqlmv",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
+        },
+        {
           "type": "frame",
           "id": "MpiNW",
           "layoutPosition": "absolute",
@@ -4528,7 +4537,7 @@
           "name": "Ornament Flower Top Left",
           "layoutPosition": "absolute",
           "x": -40,
-          "y": 70
+          "y": 128
         },
         {
           "id": "nnJNF",
@@ -4696,6 +4705,15 @@
           ]
         },
         {
+          "id": "LDHnD",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
+        },
+        {
           "type": "frame",
           "id": "qvQrQ",
           "layoutPosition": "absolute",
@@ -4733,7 +4751,7 @@
           "id": "q4rbru",
           "layoutPosition": "absolute",
           "x": 310,
-          "y": 110,
+          "y": 130,
           "name": "Ornament Star Gold",
           "rotation": -10,
           "width": 30,
@@ -4856,6 +4874,15 @@
               }
             }
           ]
+        },
+        {
+          "id": "N0o6L",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
         },
         {
           "type": "frame",
@@ -5046,6 +5073,15 @@
           ]
         },
         {
+          "id": "kkSAN",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
+        },
+        {
           "type": "frame",
           "id": "y1AZ7",
           "layoutPosition": "absolute",
@@ -5234,6 +5270,15 @@
               }
             }
           ]
+        },
+        {
+          "id": "b1F2U",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
         },
         {
           "type": "frame",
@@ -5438,6 +5483,15 @@
           ]
         },
         {
+          "id": "VI6tD",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
+        },
+        {
           "type": "frame",
           "id": "v1i6ml",
           "layoutPosition": "absolute",
@@ -5468,7 +5522,7 @@
           "name": "Ornament Flower Top Right",
           "layoutPosition": "absolute",
           "x": 290,
-          "y": 66
+          "y": 130
         },
         {
           "id": "F6jYcM",
@@ -5643,6 +5697,15 @@
               }
             }
           ]
+        },
+        {
+          "id": "T9O15",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
         },
         {
           "type": "frame",
@@ -5900,6 +5963,15 @@
           "fill": "$gold"
         },
         {
+          "id": "iSlcj",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
+        },
+        {
           "type": "icon",
           "id": "T6jssM",
           "layoutPosition": "absolute",
@@ -5924,6 +5996,7 @@
       "name": "Last-Stop congratulation - Stage 2",
       "clip": true,
       "width": 390,
+      "height": 1020,
       "fill": "$ground",
       "layout": "vertical",
       "children": [
@@ -5983,7 +6056,7 @@
           "id": "zRaTY",
           "layoutPosition": "absolute",
           "x": 180,
-          "y": 975,
+          "y": 997,
           "name": "Ornament Heart Red",
           "rotation": 8,
           "width": 26,
@@ -6021,7 +6094,7 @@
               "layout": "vertical",
               "gap": 20,
               "padding": [
-                46,
+                68,
                 0,
                 0,
                 0
@@ -6064,7 +6137,8 @@
                       "content": "I would like to extend my deepest gratitude to you. You have been my sunshine for all my gloomy days. Semoga kita langgeng terus ya dan tetap melanjutkan hari-hari ulang tahun ke depannya bersama.\n\nMakasih udah mau sabar sama aku yang dimana aku tau kadang sifat aku bikin km geleng2 kepala hehe.\n\nMungkin kita berdua masih banyak kekurangan dan harus terus belajar satu sama lain, jadi sabar2 ya dan terus mengenal satu sama lain.\n\nMaaf ya kalo kadonya atau hadiahnya masih banyak kekurangan. Let's get on to next year's chapter, shall we? I love you sayang🤍. Makan yuk.",
                       "lineHeight": 1.35,
                       "fontFamily": "$font-body",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -6088,6 +6162,15 @@
               }
             }
           ]
+        },
+        {
+          "id": "G6hz5",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
         },
         {
           "type": "frame",
@@ -6120,7 +6203,7 @@
           "name": "Ornament Lily Top Left",
           "layoutPosition": "absolute",
           "x": -60,
-          "y": 66
+          "y": 128
         },
         {
           "id": "SoD71",
@@ -6205,7 +6288,7 @@
               "layout": "vertical",
               "gap": 16,
               "padding": [
-                0,
+                28,
                 0,
                 80,
                 0
@@ -6287,6 +6370,15 @@
           ]
         },
         {
+          "id": "AYgAw",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
+        },
+        {
           "type": "frame",
           "id": "joh6Y",
           "layoutPosition": "absolute",
@@ -6317,7 +6409,7 @@
           "name": "Ornament Flower Top Right",
           "layoutPosition": "absolute",
           "x": 300,
-          "y": 70
+          "y": 130
         },
         {
           "type": "icon",
@@ -6498,6 +6590,15 @@
           ]
         },
         {
+          "id": "BKvF6",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
+        },
+        {
           "type": "frame",
           "id": "E1bnS",
           "layoutPosition": "absolute",
@@ -6528,7 +6629,7 @@
           "name": "Ornament Lily Top Right",
           "layoutPosition": "absolute",
           "x": 300,
-          "y": 70
+          "y": 130
         },
         {
           "type": "icon",
@@ -6659,6 +6760,15 @@
           ]
         },
         {
+          "id": "uJ2jZ",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
+        },
+        {
           "type": "frame",
           "id": "LYs6o",
           "layoutPosition": "absolute",
@@ -6689,7 +6799,7 @@
           "name": "Ornament Flower Top Right",
           "layoutPosition": "absolute",
           "x": 300,
-          "y": 70
+          "y": 130
         },
         {
           "type": "icon",
@@ -6869,6 +6979,15 @@
           ]
         },
         {
+          "id": "xNopn",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
+        },
+        {
           "type": "frame",
           "id": "K2oDX",
           "layoutPosition": "absolute",
@@ -6896,7 +7015,7 @@
           "type": "icon",
           "id": "MzSjp",
           "layoutPosition": "absolute",
-          "x": 316,
+          "x": 330,
           "y": 74,
           "name": "Ornament Star Gold",
           "rotation": -10,
@@ -7084,6 +7203,15 @@
               ]
             }
           ]
+        },
+        {
+          "id": "pWXUp",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
         },
         {
           "type": "frame",
@@ -7297,6 +7425,15 @@
               ]
             }
           ]
+        },
+        {
+          "id": "LL7mw",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
         },
         {
           "type": "frame",
@@ -7543,6 +7680,15 @@
           ]
         },
         {
+          "id": "tH0Lk",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
+        },
+        {
           "type": "frame",
           "id": "tm6xZ",
           "layoutPosition": "absolute",
@@ -7757,6 +7903,15 @@
           ]
         },
         {
+          "id": "w6FW4",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
+        },
+        {
           "type": "frame",
           "id": "v17ti",
           "layoutPosition": "absolute",
@@ -7786,8 +7941,8 @@
           "ref": "s2Vhb",
           "name": "Ornament Flower Top Left",
           "layoutPosition": "absolute",
-          "x": -44,
-          "y": 66
+          "x": -52,
+          "y": 128
         },
         {
           "id": "vNfN6",
@@ -7873,9 +8028,9 @@
               "layout": "vertical",
               "gap": 12,
               "padding": [
+                68,
                 0,
-                0,
-                60,
+                42,
                 0
               ],
               "justifyContent": "center",
@@ -7978,6 +8133,15 @@
               ]
             }
           ]
+        },
+        {
+          "id": "FZ4li",
+          "type": "ref",
+          "ref": "el64L",
+          "name": "Boxes Counter",
+          "layoutPosition": "absolute",
+          "x": 67,
+          "y": 58
         },
         {
           "type": "frame",

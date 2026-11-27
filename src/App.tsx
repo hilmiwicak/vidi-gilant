@@ -38,42 +38,42 @@ export default function App() {
   if (screen.kind === 'mission') {
     if (screen.stage === 'your-mission') return <MissionYourMission onNext={advance} />;
     if (screen.stage === 'keep-a-count') return <MissionKeepCount {...counter} onNext={advance} />;
-    return <MissionNoPressure {...counter} onNext={advance} />;
+    return <MissionNoPressure counter={counter} onNext={advance} />;
   }
 
   if (screen.kind === 'puzzle') {
-    return <Puzzle stop={stops[screen.stop]} {...counter} onImHere={() => dispatch({ type: 'imHere' })} />;
+    return <Puzzle stop={stops[screen.stop]} counter={counter} onImHere={() => dispatch({ type: 'imHere' })} />;
   }
 
   if (screen.kind === 'arrival') {
-    return <Arrival stop={stops[screen.stop]} onContinue={advance} />;
+    return <Arrival stop={stops[screen.stop]} counter={counter} onContinue={advance} />;
   }
 
   if (screen.kind === 'reveal') {
     const reveal = reveals[stops[screen.stop].id];
     switch (reveal.type) {
       case 'text':
-        return <RevealText body={reveal.body} onContinue={advance} />;
+        return <RevealText body={reveal.body} counter={counter} onContinue={advance} />;
       case 'video':
-        return <RevealVideo onContinue={advance} />;
+        return <RevealVideo counter={counter} onContinue={advance} />;
       case 'voice':
-        return <RevealVoice onContinue={advance} />;
+        return <RevealVoice counter={counter} onContinue={advance} />;
       case 'song':
-        return <RevealSong onContinue={advance} />;
+        return <RevealSong counter={counter} onContinue={advance} />;
     }
   }
 
   if (screen.kind === 'headedToLast') {
-    return <HeadingToLastStop onContinue={advance} />;
+    return <HeadingToLastStop counter={counter} onContinue={advance} />;
   }
 
   if (screen.kind === 'lastStop') {
     if (screen.stage === 'you-made-it') {
-      return <LastStopYouMadeIt stop={stops[stops.length - 1]} onContinue={advance} />;
+      return <LastStopYouMadeIt stop={stops[stops.length - 1]} counter={counter} onContinue={advance} />;
     }
-    if (screen.stage === 'before-we-eat') return <LastStopBeforeWeEat onContinue={advance} />;
-    return <LastStopOnceAgain onContinue={advance} />;
+    if (screen.stage === 'before-we-eat') return <LastStopBeforeWeEat counter={counter} onContinue={advance} />;
+    return <LastStopOnceAgain counter={counter} onContinue={advance} />;
   }
 
-  return <Final boxes={state.boxes} />;
+  return <Final counter={counter} />;
 }

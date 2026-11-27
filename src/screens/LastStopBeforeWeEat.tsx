@@ -1,6 +1,7 @@
 import { FlowerRedGold } from '../components/Art';
 import { ButtonPrimary } from '../components/ButtonPrimary';
 import { Ornament, OrnamentBox, Screen } from '../components/Screen';
+import type { CounterProps } from '../components/Screen';
 
 // Copied from the approved "Last-Stop congratulation - Stage 2" frame.
 const wording = `I would like to extend my deepest gratitude to you. You have been my sunshine for all my gloomy days. Semoga kita langgeng terus ya dan tetap melanjutkan hari-hari ulang tahun ke depannya bersama.
@@ -12,9 +13,10 @@ Mungkin kita berdua masih banyak kekurangan dan harus terus belajar satu sama la
 Maaf ya kalo kadonya atau hadiahnya masih banyak kekurangan. Let's get on to next year's chapter, shall we? I love you sayang🤍. Makan yuk.`;
 
 /** Last-Stop congratulation Stage 2, the approved "before we eat..." frame. */
-export function LastStopBeforeWeEat({ onContinue }: { onContinue: () => void }) {
+export function LastStopBeforeWeEat({ counter, onContinue }: { counter: CounterProps; onContinue: () => void }) {
   return (
     <Screen
+      counter={counter}
       ornaments={
         <>
           <OrnamentBox x={-44} y={590}>

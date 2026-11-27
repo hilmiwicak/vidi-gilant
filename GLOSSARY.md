@@ -71,7 +71,7 @@ A record of Hunt progress and errors (Stop reached, Fallback used, Photo check r
 _Avoid_: Tracking, analytics, telemetry
 
 **Boxes counter**:
-The tally of food boxes she has handed out for the Mission. She can add or subtract one at a time, and it never affects Stop progression.
+The tally of food boxes she has handed out for the Mission. She can add or subtract one at a time, and it never affects Stop progression. From the Mission onward it floats at the top of every screen.
 _Avoid_: Score, points, progress
 
 **Admin mode**:

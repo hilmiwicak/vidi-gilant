@@ -3,12 +3,22 @@ import { ButtonPrimary } from '../components/ButtonPrimary';
 import { Icon } from '../components/Icon';
 import { Ornament, OrnamentBox, Screen } from '../components/Screen';
 import { shortStopName } from '../hunt/format';
+import type { CounterProps } from '../components/Screen';
 import type { Stop } from '../hunt/types';
 
 /** Last-Stop congratulation Stage 1, the approved "You made it!" frame. */
-export function LastStopYouMadeIt({ stop, onContinue }: { stop: Stop; onContinue: () => void }) {
+export function LastStopYouMadeIt({
+  stop,
+  counter,
+  onContinue,
+}: {
+  stop: Stop;
+  counter: CounterProps;
+  onContinue: () => void;
+}) {
   return (
     <Screen
+      counter={counter}
       ornaments={
         <>
           <OrnamentBox x={310} y={70}>

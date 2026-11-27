@@ -1,18 +1,16 @@
 import { useState } from 'react';
 import { FlowerRedGold } from '../components/Art';
-import { BoxesCounter } from '../components/BoxesCounter';
 import { ButtonOutline } from '../components/ButtonOutline';
 import { ButtonPrimary } from '../components/ButtonPrimary';
 import { Icon } from '../components/Icon';
 import { Ornament, Screen } from '../components/Screen';
 import { TextLink } from '../components/TextLink';
+import type { CounterProps } from '../components/Screen';
 import type { Stop } from '../hunt/types';
 
 type PuzzleProps = {
   stop: Stop;
-  boxes: number;
-  onSubtract: () => void;
-  onAdd: () => void;
+  counter: CounterProps;
   /** Temporary Phase 3 route to Arrival; Phase 5 replaces it with the Fallback ladder. */
   onImHere: () => void;
 };
@@ -22,17 +20,13 @@ const PLACEHOLDER_DISTANCE = '450 m';
 const PLACEHOLDER_BEARING = 28;
 
 /** The Puzzle screen, the approved "Puzzle - Puzzle" frame. */
-export function Puzzle({ stop, boxes, onSubtract, onAdd, onImHere }: PuzzleProps) {
+export function Puzzle({ stop, counter, onImHere }: PuzzleProps) {
   const [clueOpen, setClueOpen] = useState(false);
 
   return (
     <Screen
       scroll
-      floating={
-        <div className="absolute left-[67px] top-[58px]">
-          <BoxesCounter count={boxes} onSubtract={onSubtract} onAdd={onAdd} />
-        </div>
-      }
+      counter={counter}
       overlay={clueOpen ? <Clue clue={stop.puzzle.clue} onClose={() => setClueOpen(false)} /> : undefined}
       ornaments={
         <>

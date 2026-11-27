@@ -1,10 +1,13 @@
 import { FlowerRedGold } from '../components/Art';
 import { Ornament, OrnamentBox, Screen } from '../components/Screen';
+import type { CounterProps } from '../components/Screen';
 
 /** The ending frame, the approved "Final - Boxes total" screen. */
-export function Final({ boxes }: { boxes: number }) {
+export function Final({ counter }: { counter: CounterProps }) {
+  const { boxes } = counter;
   return (
     <Screen
+      counter={counter}
       ornaments={
         <>
           <OrnamentBox x={-44} y={66}>

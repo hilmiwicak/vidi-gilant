@@ -59,7 +59,7 @@ Each Reveal frame has a handwritten heading (draft), one card, and "Continue". T
 
 ## Mission and Boxes counter
 
-She hands out 10 to 20 prepared food boxes. The counter has +1 and -1, no target, no verification, and never gates progress. The ending screen shows the total.
+She hands out 10 to 20 prepared food boxes. The counter has +1 and -1, no target, no verification, and never gates progress. The Mission intro teaches it; after that, the counter pill floats at the top of every screen and Stage — Puzzle, Arrival, Reveal, the Fallback ladder, the heading and last-Stop Stages, and the ending — so she can add or subtract a box wherever she is. The ending screen also shows the total.
 
 ## Admin mode
 

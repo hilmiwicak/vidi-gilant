@@ -2,11 +2,13 @@ import { FlowerLilyWhite } from '../components/Art';
 import { ButtonPrimary } from '../components/ButtonPrimary';
 import { RevealCard } from '../components/RevealCard';
 import { Ornament, OrnamentBox, Screen } from '../components/Screen';
+import type { CounterProps } from '../components/Screen';
 
 /** Reveal - Video, the approved "Reveal - Video" frame. */
-export function RevealVideo({ onContinue }: { onContinue: () => void }) {
+export function RevealVideo({ counter, onContinue }: { counter: CounterProps; onContinue: () => void }) {
   return (
     <Screen
+      counter={counter}
       ornaments={
         <>
           <OrnamentBox x={310} y={70}>

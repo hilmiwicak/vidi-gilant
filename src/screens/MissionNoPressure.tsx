@@ -1,24 +1,18 @@
 import { FlowerRedGold } from '../components/Art';
-import { BoxesCounter } from '../components/BoxesCounter';
 import { ButtonPrimary } from '../components/ButtonPrimary';
 import { Ornament, OrnamentBox, Screen } from '../components/Screen';
+import type { CounterProps } from '../components/Screen';
 
 type MissionNoPressureProps = {
-  boxes: number;
-  onSubtract: () => void;
-  onAdd: () => void;
+  counter: CounterProps;
   onNext: () => void;
 };
 
 /** Mission Stage 3, the approved "Mission - Stage 3" frame. */
-export function MissionNoPressure({ boxes, onSubtract, onAdd, onNext }: MissionNoPressureProps) {
+export function MissionNoPressure({ counter, onNext }: MissionNoPressureProps) {
   return (
     <Screen
-      floating={
-        <div className="absolute left-[67px] top-[58px]">
-          <BoxesCounter count={boxes} onSubtract={onSubtract} onAdd={onAdd} />
-        </div>
-      }
+      counter={counter}
       ornaments={
         <>
           <Ornament icon="star" x={304} size={28} tone="gold" rotate={12} bottom={196} />

@@ -2,11 +2,13 @@ import { FlowerRedGold } from '../components/Art';
 import { ButtonPrimary } from '../components/ButtonPrimary';
 import { RevealCard } from '../components/RevealCard';
 import { Ornament, OrnamentBox, Screen } from '../components/Screen';
+import type { CounterProps } from '../components/Screen';
 
 /** Reveal - Voice, the approved "Reveal - Voice" frame. */
-export function RevealVoice({ onContinue }: { onContinue: () => void }) {
+export function RevealVoice({ counter, onContinue }: { counter: CounterProps; onContinue: () => void }) {
   return (
     <Screen
+      counter={counter}
       ornaments={
         <>
           <OrnamentBox x={296} y={64}>
