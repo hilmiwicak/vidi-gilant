@@ -23,7 +23,9 @@ Boxes counter pill (floating), Puzzle text, "Need a Clue?" button, arrow, distan
 
 ## Pointer
 
-- The gold disc is always shown. Distance is rounded to the nearest 50 m and displays in km over 1 km. Draft copy: "You're here!" under 50 m, "1.2 km" with "still a way to go" over 1 km.
+- The gold disc is always shown. Distance is the straight-line distance calculated from her GPS position, not walking or driving distance.
+- Choose the display unit using the unrounded distance. Below 1,000 m, show the nearest whole metre, with halfway values rounding upward (437.5 m → "438 m"). At or above 1,000 m, show kilometres rounded to exactly one decimal place, with halfway values rounding upward and trailing zeros kept (1,000 m → "1.0 km", 1,050 m → "1.1 km"). An unrounded distance of 999.6 m therefore displays as "1000 m". Draft supporting copy over 1 km: "still a way to go".
+- Below 50 m, keep showing the numeric distance until Arrival is confirmed; proximity alone must not display "You're here!". Display rounding never changes the unrounded distance used by the Arrival rule.
 - Weak or inaccurate reading (accuracy worse than 100 m): the disc and last good distance stay, with the note "Weak signal. This distance may be off." (draft).
 - No location at all: the disc stays with a location icon, the distance reads "On hold", and a note says "Your location isn't coming through right now." (draft). "Refresh location" and "Having trouble" stay available.
 - No Maps link and no place names, ever.
