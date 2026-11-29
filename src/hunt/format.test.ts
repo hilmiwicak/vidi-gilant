@@ -18,38 +18,42 @@ describe('shortStopName', () => {
 });
 
 describe('formatDistance', () => {
-  it('uses a distinct near state below 50 m', () => {
-    expect(formatDistance(0)).toEqual({ kind: 'near' });
-    expect(formatDistance(49.9)).toEqual({ kind: 'near' });
-    expect(formatDistance(50)).toEqual({ kind: 'distance', text: '50 m' });
+  it('keeps showing a numeric distance below 50 m', () => {
+    expect(formatDistance(0)).toBe('0 m');
+    expect(formatDistance(24.5)).toBe('25 m');
+    expect(formatDistance(48.7)).toBe('49 m');
+    expect(formatDistance(49.5)).toBe('50 m');
   });
 
-  it('rounds to the nearest 50 m, with halfway values rounding up', () => {
-    expect(formatDistance(74)).toEqual({ kind: 'distance', text: '50 m' });
-    expect(formatDistance(75)).toEqual({ kind: 'distance', text: '100 m' });
-    expect(formatDistance(124)).toEqual({ kind: 'distance', text: '100 m' });
-    expect(formatDistance(125)).toEqual({ kind: 'distance', text: '150 m' });
+  it('rounds metres to the nearest whole metre, with halfway values rounding up', () => {
+    expect(formatDistance(74)).toBe('74 m');
+    expect(formatDistance(437.4)).toBe('437 m');
+    expect(formatDistance(437.5)).toBe('438 m');
+    expect(formatDistance(437.6)).toBe('438 m');
+    expect(formatDistance(999.6)).toBe('1000 m');
   });
 
-  it('uses metres up to and including 1000 m', () => {
-    expect(formatDistance(999)).toEqual({ kind: 'distance', text: '1000 m' });
-    expect(formatDistance(1000)).toEqual({ kind: 'distance', text: '1000 m' });
+  it('chooses the unit from the unrounded distance at 1000 m', () => {
+    expect(formatDistance(999.4)).toBe('999 m');
+    expect(formatDistance(999.5)).toBe('1000 m');
+    expect(formatDistance(999.9)).toBe('1000 m');
+    expect(formatDistance(1000)).toBe('1.0 km');
+    expect(formatDistance(1000.1)).toBe('1.0 km');
   });
 
-  it('uses kilometres above 1000 m, keeping 50 m steps', () => {
-    expect(formatDistance(1000.5)).toEqual({ kind: 'distance', text: '1 km' });
-    expect(formatDistance(1001)).toEqual({ kind: 'distance', text: '1 km' });
-    expect(formatDistance(1025)).toEqual({ kind: 'distance', text: '1.05 km' });
-    expect(formatDistance(1050)).toEqual({ kind: 'distance', text: '1.05 km' });
-    expect(formatDistance(1075)).toEqual({ kind: 'distance', text: '1.1 km' });
-    expect(formatDistance(1100)).toEqual({ kind: 'distance', text: '1.1 km' });
-    expect(formatDistance(1125)).toEqual({ kind: 'distance', text: '1.15 km' });
-    expect(formatDistance(1150)).toEqual({ kind: 'distance', text: '1.15 km' });
-    expect(formatDistance(1200)).toEqual({ kind: 'distance', text: '1.2 km' });
+  it('rounds kilometres to one decimal place, with halfway values rounding up', () => {
+    expect(formatDistance(1049)).toBe('1.0 km');
+    expect(formatDistance(1049.9)).toBe('1.0 km');
+    expect(formatDistance(1050)).toBe('1.1 km');
+    expect(formatDistance(1050.1)).toBe('1.1 km');
+    expect(formatDistance(1051)).toBe('1.1 km');
+    expect(formatDistance(1149)).toBe('1.1 km');
+    expect(formatDistance(1150)).toBe('1.2 km');
+    expect(formatDistance(1176)).toBe('1.2 km');
   });
 
-  it('trims unnecessary trailing zeros in kilometres', () => {
-    expect(formatDistance(2000)).toEqual({ kind: 'distance', text: '2 km' });
-    expect(formatDistance(10_000)).toEqual({ kind: 'distance', text: '10 km' });
+  it('keeps trailing zeros in kilometres', () => {
+    expect(formatDistance(2000)).toBe('2.0 km');
+    expect(formatDistance(10_000)).toBe('10.0 km');
   });
 });
