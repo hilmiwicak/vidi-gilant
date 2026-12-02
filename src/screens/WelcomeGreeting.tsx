@@ -1,4 +1,4 @@
-import { FlowerLilyWhite, FlowerRedGold, FlowerSprigRedGold } from '../components/Art';
+import { FlowerLilyWhite, FlowerSprigRedGold } from '../components/Art';
 import { ButtonPrimary } from '../components/ButtonPrimary';
 import { Ornament, OrnamentBox, Screen } from '../components/Screen';
 
@@ -8,14 +8,8 @@ export function WelcomeGreeting({ onNext }: { onNext: () => void }) {
     <Screen
       ornaments={
         <>
-          <Ornament icon="star" x={214} size={22} tone="gold" rotate={14} bottom={122} />
-          <Ornament icon="sunny" x={138} size={30} tone="gold" bottom={162} />
-          <Ornament icon="celebration" x={296} size={36} tone="red" bottom={168} />
-          <Ornament icon="favorite" x={200} y={150} size={24} tone="red" rotate={10} />
+          <Ornament icon="favorite" x={243} y={217} size={24} tone="red" rotate={10} />
           <Ornament icon="star" x={34} y={132} size={32} tone="gold" rotate={-12} />
-          <OrnamentBox x={-38} bottom={114}>
-            <FlowerRedGold />
-          </OrnamentBox>
           <OrnamentBox x={288} y={64}>
             <FlowerLilyWhite />
           </OrnamentBox>

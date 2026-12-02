@@ -1,7 +1,7 @@
 import { FlowerRedGold } from '../components/Art';
 import { BoxesCounter } from '../components/BoxesCounter';
 import { ButtonPrimary } from '../components/ButtonPrimary';
-import { Ornament, OrnamentBox, Screen } from '../components/Screen';
+import { OrnamentBox, Screen } from '../components/Screen';
 
 type MissionKeepCountProps = {
   boxes: number;
@@ -15,21 +15,13 @@ export function MissionKeepCount({ boxes, onSubtract, onAdd, onNext }: MissionKe
   return (
     <Screen
       ornaments={
-        <>
-          <Ornament icon="star" x={304} size={28} tone="gold" rotate={12} bottom={196} />
-          <Ornament icon="sunny" x={200} size={30} tone="gold" bottom={146} />
-          <Ornament icon="favorite" x={318} size={24} tone="red" rotate={-8} bottom={130} />
-          <OrnamentBox x={306} y={64}>
-            <FlowerRedGold />
-          </OrnamentBox>
-          <OrnamentBox x={-38} bottom={94}>
-            <FlowerRedGold />
-          </OrnamentBox>
-        </>
+        <OrnamentBox x={306} y={64}>
+          <FlowerRedGold />
+        </OrnamentBox>
       }
     >
-      <div className="flex flex-1 flex-col justify-between px-5 pb-7">
-        <div className="flex flex-1 flex-col justify-center gap-7">
+      <div className="flex flex-1 flex-col justify-between px-5 pb-4">
+        <div className="flex flex-1 flex-col justify-center gap-6">
           <div className="flex flex-col">
             <h1 className="w-full font-display text-[44px] font-extrabold leading-[1.05] text-ink">Keep a count</h1>
             <p className="w-full font-hand text-[40px] font-bold leading-none text-accent">one box at a time</p>
@@ -57,7 +49,7 @@ export function MissionKeepCount({ boxes, onSubtract, onAdd, onNext }: MissionKe
         <ButtonPrimary
           icon="arrow_forward"
           label="Next"
-          height={64}
+          height={60}
           labelClassName="text-[22px]"
           className="w-full"
           onClick={onNext}

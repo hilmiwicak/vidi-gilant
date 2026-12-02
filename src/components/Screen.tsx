@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { BoxesCounter } from './BoxesCounter';
 import { Icon } from './Icon';
 
@@ -60,55 +60,69 @@ export function OrnamentBox({
 }
 
 /**
- * One approved screen frame: the 390 px column with the status-bar band, the
- * content, and the invisible Admin tap zone at the top center (x 133, y 62 —
- * see docs/DESIGN.md). The band is kept because the frames are laid out below
- * it; the device draws its own bar there. `counter` is the Boxes counter held
- * at x 67, y 58 from the Mission onward; it stays on the viewport while a long
- * screen scrolls. `floating` sits above the content, `overlay` above that (the
- * Clue card), and the Admin tap zone above everything. `scroll` pins the column
- * to the viewport and scrolls only the content, so the counter and tap zone
- * stay in place. Only the ornaments are layered (`-z-10`); the content stays in
- * normal flow, and the positioned counter, Clue overlay and Admin tap zone
- * paint above it in DOM order. The tap zone is wired up in the Admin mode phase.
+ * One approved screen frame, laid out in the space the phone actually gives us:
+ * the 390 px column fills the dynamic viewport height, so a short screen never
+ * pushes the document into a scroll. `counter` is the Boxes counter from the
+ * Mission onward; it sits at the top and leaves a 76 px inset for the content
+ * below it. `floating` sits above the content, `overlay` above that (the Clue
+ * card), and the invisible Admin tap zone above everything: over the counter
+ * label when there is one, otherwise at the design's y 62. Only the ornaments
+ * are layered (`-z-10`); the content stays in normal flow. The content area
+ * can scroll when a screen is genuinely taller than the phone (the Clue card,
+ * a long letter); every screen resets to the top when it mounts, so a tap
+ * never lands the next screen mid-scroll. Tap zones are wired up in the Admin
+ * mode phase.
  */
 export function Screen({
   ornaments,
   counter,
   floating,
   overlay,
-  scroll = false,
   children,
 }: {
   ornaments?: ReactNode;
   counter?: CounterProps;
   floating?: ReactNode;
   overlay?: ReactNode;
-  scroll?: boolean;
   children: ReactNode;
 }) {
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, []);
+
   return (
-    <div className={`flex justify-center bg-ground ${scroll ? 'h-dvh' : 'min-h-dvh'}`}>
-      <div
-        className={`relative isolate flex w-full max-w-[390px] flex-col overflow-hidden ${
-          scroll ? 'h-full' : 'min-h-[844px]'
-        }`}
-      >
+    <div className="flex h-dvh justify-center bg-ground">
+      <div className="relative isolate flex h-full w-full max-w-[390px] flex-col overflow-hidden">
         {ornaments ? (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
             {ornaments}
           </div>
         ) : null}
-        <div className="h-[62px] shrink-0" aria-hidden="true" />
-        <div className={`flex flex-1 flex-col ${scroll ? 'min-h-0 overflow-y-auto' : ''}`}>{children}</div>
+        <div
+          ref={contentRef}
+          className={`flex min-h-0 flex-1 flex-col overflow-y-auto pb-[env(safe-area-inset-bottom,0px)] ${
+            counter ? 'pt-[calc(env(safe-area-inset-top,0px)+76px)]' : 'pt-[env(safe-area-inset-top,0px)]'
+          }`}
+        >
+          {children}
+        </div>
         {counter ? (
-          <div className="fixed left-1/2 top-[58px] -translate-x-1/2">
+          <div className="fixed left-1/2 top-[calc(env(safe-area-inset-top,0px)+12px)] -translate-x-1/2">
             <BoxesCounter count={counter.boxes} onSubtract={counter.onSubtract} onAdd={counter.onAdd} />
           </div>
         ) : null}
         {floating}
         {overlay}
-        <div aria-hidden="true" className="absolute left-1/2 top-[62px] h-14 w-[124px] -translate-x-1/2" />
+        <div
+          aria-hidden="true"
+          className={`absolute left-1/2 h-14 w-[124px] -translate-x-1/2 ${
+            counter ? 'top-[calc(env(safe-area-inset-top,0px)+12px)]' : 'top-[calc(env(safe-area-inset-top,0px)+62px)]'
+          }`}
+        />
       </div>
     </div>
   );

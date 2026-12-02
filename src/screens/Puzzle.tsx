@@ -3,7 +3,7 @@ import { FlowerRedGold } from '../components/Art';
 import { ButtonOutline } from '../components/ButtonOutline';
 import { ButtonPrimary } from '../components/ButtonPrimary';
 import { Icon } from '../components/Icon';
-import { Ornament, Screen } from '../components/Screen';
+import { Ornament, OrnamentBox, Screen } from '../components/Screen';
 import { TextLink } from '../components/TextLink';
 import type { CounterProps } from '../components/Screen';
 import type { Stop } from '../hunt/types';
@@ -19,38 +19,55 @@ type PuzzleProps = {
 const PLACEHOLDER_DISTANCE = '450 m';
 const PLACEHOLDER_BEARING = 28;
 
-/** The Puzzle screen, the approved "Puzzle - Puzzle" frame. */
+/**
+ * The Puzzle screen, the approved "Puzzle - Puzzle" frame, compacted to fit one
+ * iPhone viewport: the gold disc takes whatever height is left over, so it stays
+ * as large as the phone allows, and a long Puzzle steps down one type size.
+ */
 export function Puzzle({ stop, counter, onImHere }: PuzzleProps) {
   const [clueOpen, setClueOpen] = useState(false);
+  // Longer Puzzles step down a size so the heading can never crowd the disc
+  // off the bottom of a short phone screen.
+  const leadSize = stop.puzzle.lead.length > 26 ? 'text-[26px]' : 'text-[30px]';
+  const phraseSize = stop.puzzle.phrase.length > 18 ? 'text-[36px]' : 'text-[42px]';
 
   return (
     <Screen
-      scroll
       counter={counter}
       overlay={clueOpen ? <Clue clue={stop.puzzle.clue} onClose={() => setClueOpen(false)} /> : undefined}
       ornaments={
         <>
-          <Ornament icon="celebration" x={332} y={366} size={30} tone="red" rotate={-10} />
-          <Ornament icon="star" x={22} y={372} size={28} tone="gold" rotate={12} />
-          <div className="absolute" style={{ left: 304, top: 440 }}>
+          <Ornament icon="star" x={8} bottom={2} size={26} tone="gold" rotate={12} />
+          <OrnamentBox x={304} bottom={-80}>
             <FlowerRedGold />
-          </div>
+          </OrnamentBox>
         </>
       }
     >
-      <div className="flex flex-col gap-4 px-5 pb-5 pt-[76px]">
+      <div className="flex min-h-0 flex-1 flex-col gap-1.5 px-5 pb-1">
         <div className="flex flex-col">
-          <h1 className="w-full font-display text-[34px] font-extrabold leading-[1.1] text-ink">{stop.puzzle.lead}</h1>
-          <p className="w-full font-hand text-[54px] font-extrabold leading-none text-accent">{stop.puzzle.phrase}</p>
+          <h1 className={`w-full font-display ${leadSize} font-extrabold leading-[1.05] text-ink`}>
+            {stop.puzzle.lead}
+          </h1>
+          <p className={`w-full font-hand ${phraseSize} font-extrabold leading-none text-accent`}>
+            {stop.puzzle.phrase}
+          </p>
         </div>
-        <ButtonPrimary icon="lightbulb" label="Need a Clue?" className="w-full" onClick={() => setClueOpen(true)} />
-        <div className="flex flex-col items-center gap-0.5">
-          <div className="relative h-[236px] w-[236px] rounded-full bg-gold">
-            <div className="absolute left-[110.5px] top-[20.5px]">
+        <ButtonPrimary
+          icon="lightbulb"
+          label="Need a Clue?"
+          height={56}
+          labelClassName="text-[20px]"
+          className="w-full"
+          onClick={() => setClueOpen(true)}
+        />
+        <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-0.5">
+          <div className="flex min-h-[80px] w-full flex-1 items-center justify-center">
+            <div className="relative flex aspect-square h-full max-h-[236px] items-center justify-center rounded-full bg-gold">
               <Icon name="navigation" size={128} weight={700} rotate={PLACEHOLDER_BEARING} />
             </div>
           </div>
-          <p className="font-display text-[64px] font-extrabold leading-[1.2] text-ink">{PLACEHOLDER_DISTANCE}</p>
+          <p className="font-display text-[40px] font-extrabold leading-[1.1] text-ink">{PLACEHOLDER_DISTANCE}</p>
         </div>
         <ButtonOutline icon="refresh" label="Refresh location" className="w-full" />
         <TextLink label="Having trouble" sub="at the location?" onClick={onImHere} />
@@ -63,19 +80,19 @@ export function Puzzle({ stop, counter, onImHere }: PuzzleProps) {
 function Clue({ clue, onClose }: { clue: string; onClose: () => void }) {
   return (
     <div role="presentation" className="absolute inset-0 overflow-y-auto bg-ink/65" onClick={onClose}>
-      <div className="flex min-h-full flex-col px-5 pb-5 pt-[330px]">
+      <div className="flex min-h-full flex-col px-5 pb-5 pt-[260px]">
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="clue-heading"
-          className="flex flex-col gap-5 rounded-control bg-surface p-6 pt-7 ring-2 ring-ink ring-inset"
+          className="flex flex-col gap-4 rounded-control bg-surface p-6 pt-7 ring-2 ring-ink ring-inset"
           onClick={(event) => event.stopPropagation()}
         >
-          <h2 id="clue-heading" className="font-hand text-[48px] font-extrabold leading-tight text-accent">
+          <h2 id="clue-heading" className="font-hand text-[44px] font-extrabold leading-tight text-accent">
             Clue
           </h2>
-          <p className="font-body text-[24px] font-semibold leading-[1.3] text-ink">{clue}</p>
-          <ButtonPrimary icon="check" label="Got it" className="w-full" onClick={onClose} />
+          <p className="font-body text-[22px] font-semibold leading-[1.3] text-ink">{clue}</p>
+          <ButtonPrimary icon="check" label="Got it" height={56} className="w-full" onClick={onClose} />
         </div>
       </div>
     </div>

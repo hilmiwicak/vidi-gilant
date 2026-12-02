@@ -32,8 +32,17 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
   body {
     @apply bg-ground font-body text-ink;
+    /* The Hunt fills the viewport; only a screen's content area scrolls. */
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 }
 

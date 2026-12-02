@@ -18,7 +18,7 @@ Boxes counter pill (floating), Puzzle text, "Need a Clue?" button, arrow, distan
 
 - Puzzles are never graded: no answer field, no wrong answers, no skip button, no solved state.
 - The Clue button is always available. The Clue text shows only when she presses it, as an overlay above every other element (a card over a dimmed screen). Tapping outside the card or its close button dismisses it.
-- The screen can scroll. "Having trouble" may sit below the fold.
+- The screen fits one iPhone viewport, with the gold disc taking the leftover height. If a long Puzzle ever overflows, the content area scrolls and "Having trouble" may sit below the fold. Every screen opens at the top; a tap never carries the previous screen's scroll position.
 - If she is still stuck, he gives other clues himself, or the Code.
 
 ## Pointer

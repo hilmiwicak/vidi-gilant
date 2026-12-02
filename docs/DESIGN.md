@@ -4,7 +4,7 @@ Visual system and working rules for the Pencil (pen.dev) designs. Source file: [
 
 ## Direction
 
-Warm, playful, whimsical. Florals sparingly. High contrast and readable in sun glare and at night. Large type. Tap targets at least 56 px. Frame width: iPhone 390. Stage frames are 844 high. The Puzzle screen and any other screen that scrolls grow in height with their content.
+Warm, playful, whimsical. Florals sparingly. High contrast and readable in sun glare and at night. Large type. Tap targets at least 56 px. Frame width: iPhone 390. The Pencil Stage frames are 844 high as the design reference, but the app fills the phone's dynamic viewport height instead (Safari on the test iPhone SE gives about 545 px; the installed app about 647 px). The implementation therefore compacts each frame to fit one viewport: the Pointer disc takes the leftover height, long Puzzles step down one type size, and a screen's content area scrolls only when it genuinely cannot fit (the long "before we eat" letter scrolls inside its card, with "Continue" kept below it). The Pencil frames have not been redrawn at this height, so treat the frames as the visual reference, not as pixel-accurate layout for a short phone.
 
 ## Colors
 
@@ -57,7 +57,7 @@ If a name renders blank, try the nearest one (`camera_alt` does not exist, use `
 Reusable components in the file. Use refs to them, not copies.
 
 - Status Bar
-- Boxes Counter (56 px minus and plus buttons; floats at x 67, y 58 on every screen and Stage from the Mission onward, painted above the corner ornaments)
+- Boxes Counter (56 px minus and plus buttons; floats top center, 12 px below the safe area, with the screen content inset 76 px beneath it, on every screen and Stage from the Mission onward, painted above the corner ornaments)
 - Button Primary (ink, 60 px, icon and label)
 - Button Outline
 - Text Link (with the "at the location?" sub-line)
@@ -72,13 +72,14 @@ A Stage is one tap-to-advance frame inside a screen. Welcome, Mission intro, the
 
 ## Admin mode tap zone
 
-Every screen and every Stage gets an invisible 124x56 px frame named "Admin tap zone (invisible)" at x 133, y 62 (top center, under the status bar). On every screen and Stage from the Mission onward it sits over the Boxes counter label. See HUNT.md for the 5 taps, 3 seconds and PIN.
+Every screen and every Stage gets an invisible 124x56 px frame named "Admin tap zone (invisible)" at top center. On every screen and Stage with the Boxes counter it sits over the counter label (12 px below the safe area); on the Welcome and the first Mission Stage, it sits at y 62. See HUNT.md for the 5 taps, 3 seconds and PIN.
 
 ## Ornaments
 
 - Whole flowers bleeding off opposite corners: the centre stays visible, never a thin sliver, never overlapping text, buttons, or the Pointer.
 - A few small gold or red icons (star, favorite, celebration, sunny, cake). No loose dots, which read as punctuation.
 - Quietest on the Puzzle screen.
+- On the compact viewport most frames have no room left for corner florals under full-width text and buttons: those frames keep only the ornaments that clear the text, and the Welcome introduction, the Reveal frames and the long letter carry none. Do not add a flower that crosses body text to fill space.
 - A pink ground with sparse florals is a later "beautify" pass, after the main layouts.
 
 ## Puzzle screen order
