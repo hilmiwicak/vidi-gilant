@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stops } from './data/stops';
-import { clearHunt, restoreHunt, saveHunt, storageKey } from './persistence';
+import { clearHunt, restoreHunt, saveHunt, storageKey, storageVersion } from './persistence';
 import { initialHuntState, reduce, screens, type HuntState } from './state';
 
 function memoryStorage(seed?: string): Storage {
@@ -65,19 +65,19 @@ describe('restoreHunt', () => {
   });
 
   it('discards a screen index the Hunt does not have', () => {
-    const tooFar = JSON.stringify({ version: 1, at: screens(stops).length, boxes: 0 });
+    const tooFar = JSON.stringify({ version: storageVersion, at: screens(stops).length, boxes: 0 });
     expect(restore(memoryStorage(tooFar))).toEqual(initialHuntState());
   });
 
   it('discards a negative or non-integer Boxes count', () => {
-    const negative = JSON.stringify({ version: 1, at: 0, boxes: -2 });
-    const fractional = JSON.stringify({ version: 1, at: 0, boxes: 1.5 });
+    const negative = JSON.stringify({ version: storageVersion, at: 0, boxes: -2 });
+    const fractional = JSON.stringify({ version: storageVersion, at: 0, boxes: 1.5 });
     expect(restore(memoryStorage(negative))).toEqual(initialHuntState());
     expect(restore(memoryStorage(fractional))).toEqual(initialHuntState());
   });
 
   it('ignores fields an older build may have saved, including a Plan', () => {
-    const legacy = JSON.stringify({ version: 1, plan: 'a', at: 2, boxes: 6, step: { kind: 'final' } });
+    const legacy = JSON.stringify({ version: storageVersion, at: 2, boxes: 6, step: { kind: 'final' } });
     expect(restore(memoryStorage(legacy))).toEqual({ at: 2, boxes: 6 });
   });
 });

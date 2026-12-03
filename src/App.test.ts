@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { stops } from './hunt/data/stops';
-import { storageKey } from './hunt/persistence';
+import { storageKey, storageVersion } from './hunt/persistence';
 import { screens } from './hunt/state';
 
 function memoryStorage(seed: string): Storage {
@@ -22,7 +22,7 @@ function memoryStorage(seed: string): Storage {
 
 /** Render the Hunt restored to one screen, the same way a reload would. */
 function renderAt(at: number, boxes = 4): string {
-  vi.stubGlobal('window', { localStorage: memoryStorage(JSON.stringify({ version: 1, at, boxes })) });
+  vi.stubGlobal('window', { localStorage: memoryStorage(JSON.stringify({ version: storageVersion, at, boxes })) });
   return renderToStaticMarkup(createElement(App));
 }
 

@@ -69,7 +69,7 @@ On-device only, no remote control. Opened by 5 taps within 3 seconds on a fixed 
 
 ## Persistence
 
-After every change, save to `localStorage`: current Stop and phase, Fallback ladder step, and Boxes count. A reload returns her to exactly where she was. Home Screen and Safari storage are separate on iOS, so start the Hunt after installing to the Home Screen.
+After every change, save to `localStorage`: current Stop and phase, Fallback ladder step, and Boxes count. A reload returns her to exactly where she was. Home Screen and Safari storage are separate on iOS, so start the Hunt after installing to the Home Screen. Permissions are not saved as progress: the Welcome gate stops anything past it being saved, and a restored Puzzle re-checks known denials. The saved value and the `localStorage` key share one version (i.e. `vidi.hunt.v4.3`). When the saved shape changes, both change with it: a value from another version is discarded, never migrated.
 
 ## Privacy
 

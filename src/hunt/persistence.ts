@@ -2,9 +2,10 @@ import { initialHuntState, screens, type HuntState } from './state';
 import type { Stop } from './types';
 
 /** One key, one version. A stale value is discarded, not migrated. */
-export const storageKey = 'vidi.hunt.v1';
+export const storageVersion = 4.3;
+export const storageKey = `vidi.hunt.v${storageVersion}`;
 
-type Stored = HuntState & { version: 1 };
+type Stored = HuntState & { version: typeof storageVersion };
 
 export function restoreHunt(storage: Storage, stops: readonly Stop[]): HuntState {
   const fallback = initialHuntState();
@@ -26,7 +27,7 @@ export function restoreHunt(storage: Storage, stops: readonly Stop[]): HuntState
 
   if (typeof parsed !== 'object' || parsed === null) return fallback;
   const stored = parsed as Record<string, unknown>;
-  if (stored.version !== 1) return fallback;
+  if (stored.version !== storageVersion) return fallback;
 
   const screenCount = screens(stops).length;
   const at = stored.at;
@@ -39,7 +40,7 @@ export function restoreHunt(storage: Storage, stops: readonly Stop[]): HuntState
 }
 
 export function saveHunt(storage: Storage, state: HuntState): void {
-  const stored: Stored = { version: 1, ...state };
+  const stored: Stored = { version: storageVersion, ...state };
   try {
     storage.setItem(storageKey, JSON.stringify(stored));
   } catch {

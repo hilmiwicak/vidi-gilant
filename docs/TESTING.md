@@ -7,6 +7,7 @@ Each phase ends with tests, typecheck, build, lint and Prettier (`npm run format
 - Distance and bearing, meters vs km formatting
 - Arrival rule: radius, accuracy limits, two consecutive readings
 - Stop state machine, fixed Stop sequence, `localStorage` restore
+- A saved Hunt from another version is discarded, not migrated
 - Mission intro Stage order and Boxes counter visibility throughout the Hunt
 - Code, PIN and Master code checks
 - Photo check Worker with a mocked model, including failure and 429 paths
