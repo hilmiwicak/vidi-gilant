@@ -10,7 +10,9 @@ Each Stop owns the Puzzle that leads to it. The Welcome shows Puzzle 1, Stop 1's
 
 ## Welcome
 
-Not a Stop: no Arrival, no Fallbacks. Order: a Start button that requests location and compass permission, a birthday greeting (animation or video), the Mission intro, then Puzzle 1.
+Not a Stop: no Arrival, no Fallbacks. Order: a birthday greeting, then an introduction whose Start button requests location and compass permission in the same tap, the Mission intro, then Puzzle 1.
+
+Both permissions are required. The Hunt does not advance past the Welcome while it blocks there, and the saved position stays at the Welcome until both are granted. If one or both are denied, the Welcome stays put and one short in-app alert says which access is still missing and offers Try again. Try again re-requests only the missing access. If iOS has remembered a denial and will not show another system prompt, the alert explains that she must allow access in Settings and then tap Try again. A timeout, missing sensor events, or an unsupported request API is explained as unresolved, never labelled as a denial. There is no automatic retry loop.
 
 ## Puzzle screen (top to bottom)
 
@@ -29,7 +31,9 @@ Boxes counter pill (floating), Puzzle text, "Need a Clue?" button, arrow, distan
 - Weak or inaccurate reading (accuracy worse than 100 m): the disc and last good distance stay, with the note "Weak signal. This distance may be off." (draft).
 - No location at all: the disc stays with a location icon, the distance reads "On hold", and a note says "Your location isn't coming through right now." (draft). "Refresh location" and "Having trouble" stay available.
 - No Maps link and no place names, ever.
-- Arrow only if the compass works; otherwise the distance moves inside the disc and the arrow is gone. The Start button requests compass permission (it needs a tap on iOS).
+- Arrow only when there is both a usable bearing and a north-referenced heading. The bearing is calculated from the last usable GPS position to the Stop, never from GPS direction of travel. The heading comes from iOS `webkitCompassHeading` (or an explicitly absolute orientation), adjusted for the visible screen's portrait/landscape rotation. With both, the arrow sits inside the disc and the distance is shown below it; without a heading the distance moves inside the disc and the arrow is gone (the "No compass" layout). Heading updates are watched only while the Puzzle is visible, cleaned up on hide, Stop change and unmount, and never stored.
+- If the position coincides with the Stop, show the distance without inventing a direction.
+- A reload can restore directly to a Puzzle. If location or compass access is known to be denied (from the browser's permission query or a location `PERMISSION_DENIED` error), the same recovery alert appears over the Puzzle and the Stop and Boxes count are preserved. A location timeout, weak signal or missing heading events never proves a revoked permission. When access is restored, the alert closes and the Pointer refreshes.
 - Wake Lock is not used. When the app becomes visible again it fetches a fresh position immediately and shows "Updating…" in place of the distance, with the arrow dimmed, until a reading arrives. "Refresh location" does the same on demand.
 
 ## Arrival

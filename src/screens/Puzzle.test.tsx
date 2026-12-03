@@ -2,7 +2,11 @@
 import { StrictMode, act, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../App';
+import { stops } from '../hunt/data/stops';
 import { LOCATION_TIMEOUT_MS } from '../hunt/location';
+import { storageKey, storageVersion } from '../hunt/persistence';
+import { screens } from '../hunt/state';
 import type { Stop } from '../hunt/types';
 import { Puzzle } from './Puzzle';
 
@@ -151,6 +155,26 @@ function click(label: string) {
   act(() => {
     button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   });
+}
+
+function dispatchHeading(heading: number | null) {
+  const event = new Event('deviceorientation');
+  Object.defineProperty(event, 'webkitCompassHeading', { value: heading });
+  act(() => {
+    window.dispatchEvent(event);
+  });
+}
+
+function arrowElement(): HTMLElement | null {
+  return (
+    ([...(container?.querySelectorAll('.material-symbols-rounded') ?? [])] as HTMLElement[]).find(
+      (candidate) => candidate.textContent === 'navigation',
+    ) ?? null
+  );
+}
+
+function alertElement(): Element | null {
+  return container?.querySelector('[role="alertdialog"]') ?? null;
 }
 
 function renderPuzzle(stop = stopAt(0, 0), onImHere = vi.fn(), strict = false) {
@@ -497,5 +521,213 @@ describe('Puzzle live distance', () => {
 
     click('Need a Clue?');
     expect(screenText()).toContain('Near the corner.');
+  });
+});
+
+describe('Puzzle compass arrow', () => {
+  it('keeps the No compass layout until a usable heading arrives', () => {
+    renderPuzzle(stopAt(0.01, 0));
+    feedWatch(positionAt(0, 0));
+
+    expect(screenText()).toContain('1.1 km');
+    expect(arrowElement()).toBeNull();
+
+    dispatchHeading(0);
+
+    expect(arrowElement()).not.toBeNull();
+    expect(arrowElement()?.style.transform).toBe('rotate(0deg)');
+  });
+
+  it('points up for a north Stop when facing north and left when facing east', () => {
+    renderPuzzle(stopAt(0.01, 0));
+    feedWatch(positionAt(0, 0));
+
+    dispatchHeading(0);
+    expect(arrowElement()?.style.transform).toBe('rotate(0deg)');
+
+    dispatchHeading(90);
+    expect(arrowElement()?.style.transform).toBe('rotate(270deg)');
+  });
+
+  it('handles the 359°/0° boundary', () => {
+    renderPuzzle(stopAt(0.01, 0));
+    feedWatch(positionAt(0, 0));
+
+    dispatchHeading(359);
+    expect(arrowElement()?.style.transform).toBe('rotate(1deg)');
+
+    dispatchHeading(0);
+    expect(arrowElement()?.style.transform).toBe('rotate(0deg)');
+  });
+
+  it('accounts for landscape rotation of the visible screen', () => {
+    const original = Object.getOwnPropertyDescriptor(window.screen, 'orientation');
+    const orientation = {
+      angle: 90,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    };
+    Object.defineProperty(window.screen, 'orientation', { configurable: true, value: orientation });
+
+    try {
+      renderPuzzle(stopAt(0.01, 0));
+      feedWatch(positionAt(0, 0));
+      dispatchHeading(0);
+
+      expect(arrowElement()?.style.transform).toBe('rotate(270deg)');
+    } finally {
+      unmount();
+      if (original) Object.defineProperty(window.screen, 'orientation', original);
+      else Reflect.deleteProperty(window.screen, 'orientation');
+    }
+  });
+
+  it('shows distance without a direction when the position coincides with the Stop', () => {
+    const onImHere = renderPuzzle(stopAt(0, 0));
+    feedWatch(positionAt(0, 0));
+    dispatchHeading(0);
+
+    expect(screenText()).toContain('0 m');
+    expect(arrowElement()).toBeNull();
+    expect(onImHere).not.toHaveBeenCalled();
+  });
+
+  it('falls back to No compass on a sensor event without a heading, then recovers', () => {
+    renderPuzzle(stopAt(0.01, 0));
+    feedWatch(positionAt(0, 0));
+    dispatchHeading(0);
+    expect(arrowElement()).not.toBeNull();
+
+    dispatchHeading(null);
+
+    expect(arrowElement()).toBeNull();
+    expect(alertElement()).toBeNull();
+    expect(screenText()).toContain('1.1 km');
+
+    dispatchHeading(0);
+    expect(arrowElement()).not.toBeNull();
+  });
+
+  it('listens only while visible and cleans up on hide, resume and unmount', () => {
+    const removeListener = vi.spyOn(window, 'removeEventListener');
+    renderPuzzle(stopAt(0.01, 0));
+    feedWatch(positionAt(0, 0));
+    dispatchHeading(0);
+    expect(arrowElement()).not.toBeNull();
+
+    setVisibility('hidden');
+    expect(arrowElement()).toBeNull();
+
+    dispatchHeading(90);
+    expect(arrowElement()).toBeNull();
+
+    setVisibility('visible');
+    expect(arrowElement()).toBeNull();
+    dispatchHeading(0);
+    expect(arrowElement()).not.toBeNull();
+
+    unmount();
+    expect(removeListener.mock.calls.some(([type]) => type === 'deviceorientation')).toBe(true);
+    expect(() => dispatchHeading(0)).not.toThrow();
+
+    removeListener.mockRestore();
+  });
+
+  it('does not restart the GPS watch when the heading updates', () => {
+    renderPuzzle(stopAt(0.01, 0));
+    feedWatch(positionAt(0, 0));
+
+    const watches = geo.watchPosition.mock.calls.length;
+    const requests = geo.getCurrentPosition.mock.calls.length;
+
+    dispatchHeading(0);
+    dispatchHeading(45);
+    dispatchHeading(90);
+
+    expect(geo.watchPosition.mock.calls.length).toBe(watches);
+    expect(geo.getCurrentPosition.mock.calls.length).toBe(requests);
+  });
+
+  it('clears the heading on a Stop change and attaches to the new Stop', () => {
+    const stopA = stopAt(0.01, 0, 'stop-a');
+    const stopB = stopAt(0.02, 0, 'stop-b');
+    renderPuzzle(stopA);
+    feedWatch(positionAt(0, 0));
+    dispatchHeading(0);
+    expect(arrowElement()).not.toBeNull();
+
+    rerender(<Puzzle stop={stopB} counter={counter} onImHere={vi.fn()} />);
+
+    expect(arrowElement()).toBeNull();
+
+    feedWatch(positionAt(0, 0));
+    dispatchHeading(0);
+
+    expect(arrowElement()).not.toBeNull();
+  });
+});
+
+describe('Puzzle permission recovery', () => {
+  it('shows the recovery flow for PERMISSION_DENIED, but not for a timeout', () => {
+    renderPuzzle();
+    failWatch(1);
+
+    expect(alertElement()).not.toBeNull();
+    expect(alertElement()?.textContent).toContain('Location-nya approve dulu yaa');
+    expect(screenText()).toContain('On hold');
+
+    unmount();
+    renderPuzzle();
+    failWatch(3);
+
+    expect(alertElement()).toBeNull();
+    expect(screenText()).toContain("Your location isn't coming through right now.");
+  });
+
+  it('restores a Puzzle with its Stop and Boxes count, then clears the alert after a granted retry', async () => {
+    const firstPuzzle = screens(stops).findIndex((screen) => screen.kind === 'puzzle');
+    window.localStorage.setItem(storageKey, JSON.stringify({ version: storageVersion, at: firstPuzzle, boxes: 4 }));
+
+    const originalPermissions = Object.getOwnPropertyDescriptor(navigator, 'permissions');
+    Object.defineProperty(navigator, 'permissions', {
+      configurable: true,
+      value: {
+        query: vi.fn(async ({ name }: { name: string }) => {
+          if (name === 'geolocation') return { state: 'denied' };
+          throw new TypeError('unsupported permission name');
+        }),
+      },
+    });
+
+    try {
+      mount(<App />);
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(alertElement()).not.toBeNull();
+      expect(alertElement()?.textContent).toContain('Location-nya approve dulu yaa');
+      expect(screenText()).toContain('4 boxes');
+      expect(screenText()).toContain(stops[0].puzzle.phrase);
+
+      const saved = JSON.parse(window.localStorage.getItem(storageKey) ?? '{}') as { at: number; boxes: number };
+      expect(saved).toMatchObject({ at: firstPuzzle, boxes: 4 });
+
+      click('Try again');
+      await act(async () => {
+        geo.requests[geo.requests.length - 1].success(positionAt(0, 0));
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(alertElement()).toBeNull();
+      expect(screenText()).toContain('4 boxes');
+      expect(screenText()).toContain(stops[0].puzzle.phrase);
+    } finally {
+      if (originalPermissions) Object.defineProperty(navigator, 'permissions', originalPermissions);
+      else Reflect.deleteProperty(navigator, 'permissions');
+      window.localStorage.clear();
+    }
   });
 });

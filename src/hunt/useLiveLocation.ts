@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { createLocationTracker, type LocationSnapshot, type LocationTracker } from './location';
 
-const INITIAL: LocationSnapshot = { status: 'updating', reading: null };
+const INITIAL: LocationSnapshot = { status: 'updating', reading: null, permissionDenied: false };
 
 function currentGeolocation(): Geolocation | null {
   if (typeof navigator === 'undefined') return null;

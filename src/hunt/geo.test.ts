@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { distanceMeters } from './geo';
+import { bearingDegrees, distanceMeters, normalizeDegrees } from './geo';
 
 describe('distanceMeters', () => {
   it('returns zero for identical coordinates', () => {
@@ -27,5 +27,41 @@ describe('distanceMeters', () => {
     expect(metres).toBeGreaterThan(74);
     expect(metres).toBeLessThan(75);
     expect(Number.isInteger(metres)).toBe(false);
+  });
+});
+
+describe('bearingDegrees', () => {
+  it('is 0 due north, 90 due east, 180 due south and 270 due west', () => {
+    const origin = { lat: 0, lng: 0 };
+
+    expect(bearingDegrees(origin, { lat: 1, lng: 0 })).toBeCloseTo(0, 5);
+    expect(bearingDegrees(origin, { lat: 0, lng: 1 })).toBeCloseTo(90, 5);
+    expect(bearingDegrees(origin, { lat: -1, lng: 0 })).toBeCloseTo(180, 5);
+    expect(bearingDegrees(origin, { lat: 0, lng: -1 })).toBeCloseTo(270, 5);
+  });
+
+  it('wraps a target just west of north into the 359° side of the boundary', () => {
+    const bearing = bearingDegrees({ lat: 0, lng: 0 }, { lat: 1, lng: -0.001 });
+
+    expect(bearing).toBeGreaterThan(359);
+    expect(bearing).toBeLessThan(360);
+  });
+
+  it('is symmetric across the equator for a due-north target', () => {
+    const north = bearingDegrees({ lat: -6.2, lng: 106.8 }, { lat: -6.19, lng: 106.8 });
+    const south = bearingDegrees({ lat: -6.2, lng: 106.8 }, { lat: -6.21, lng: 106.8 });
+
+    expect(north).toBeCloseTo(0, 5);
+    expect(south).toBeCloseTo(180, 5);
+  });
+});
+
+describe('normalizeDegrees', () => {
+  it('keeps 0 and 359 and wraps 360 and negatives', () => {
+    expect(normalizeDegrees(0)).toBe(0);
+    expect(normalizeDegrees(359)).toBe(359);
+    expect(normalizeDegrees(360)).toBe(0);
+    expect(normalizeDegrees(-1)).toBe(359);
+    expect(normalizeDegrees(-90)).toBe(270);
   });
 });

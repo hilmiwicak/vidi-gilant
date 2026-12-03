@@ -25,6 +25,11 @@ export type LocationSnapshot = {
   status: LocationStatus;
   /** The last reading with usable accuracy. Never replaced by a weak reading. */
   reading: LocationReading | null;
+  /**
+   * True only when the browser actually reports PERMISSION_DENIED. A timeout,
+   * lost GPS signal or poor accuracy never sets this.
+   */
+  permissionDenied: boolean;
 };
 
 export type LocationTracker = {
@@ -40,7 +45,7 @@ export type LocationTracker = {
   refresh: () => void;
 };
 
-const INITIAL: LocationSnapshot = { status: 'updating', reading: null };
+const INITIAL: LocationSnapshot = { status: 'updating', reading: null, permissionDenied: false };
 
 function toReading(position: GeolocationPosition): LocationReading | null {
   const { latitude, longitude, accuracy } = position.coords;
@@ -73,9 +78,9 @@ export function createLocationTracker(geolocation: Geolocation | null | undefine
     for (const listener of listeners) listener(snapshot);
   }
 
-  function fail(gen: number) {
+  function fail(gen: number, permissionDenied = false) {
     if (gen !== generation || !running) return;
-    emit({ status: 'unavailable', reading: null });
+    emit({ status: 'unavailable', reading: null, permissionDenied });
   }
 
   function accept(position: GeolocationPosition, gen: number) {
@@ -90,9 +95,9 @@ export function createLocationTracker(geolocation: Geolocation | null | undefine
 
     latestTimestamp = position.timestamp;
     if (reading.accuracyM <= USABLE_ACCURACY_M) {
-      emit({ status: 'ready', reading });
+      emit({ status: 'ready', reading, permissionDenied: false });
     } else {
-      emit({ status: 'weak', reading: snapshot.reading });
+      emit({ status: 'weak', reading: snapshot.reading, permissionDenied: snapshot.permissionDenied });
     }
   }
 
@@ -112,7 +117,7 @@ export function createLocationTracker(geolocation: Geolocation | null | undefine
     try {
       watchId = geolocation.watchPosition(
         (position) => accept(position, gen),
-        () => fail(gen),
+        (error) => fail(gen, error.code === 1),
         LOCATION_OPTIONS,
       );
     } catch {
@@ -145,10 +150,10 @@ export function createLocationTracker(geolocation: Geolocation | null | undefine
       }
     };
 
-    const onFailure = () =>
+    const onFailure = (error?: GeolocationPositionError) =>
       finish(() => {
         // If the watch already delivered a fix, its status takes precedence.
-        if (snapshot.status === 'updating') fail(gen);
+        if (snapshot.status === 'updating') fail(gen, error?.code === 1);
       });
 
     timer = setTimeout(onFailure, LOCATION_TIMEOUT_MS);
@@ -182,10 +187,10 @@ export function createLocationTracker(geolocation: Geolocation | null | undefine
       running = true;
       generation += 1;
       latestTimestamp = -Infinity;
-      emit({ status: 'updating', reading: snapshot.reading });
+      emit({ status: 'updating', reading: snapshot.reading, permissionDenied: snapshot.permissionDenied });
 
       if (!supportsLocation(geolocation)) {
-        emit({ status: 'unavailable', reading: null });
+        emit({ status: 'unavailable', reading: null, permissionDenied: false });
         return;
       }
 
@@ -199,7 +204,7 @@ export function createLocationTracker(geolocation: Geolocation | null | undefine
       generation += 1;
       clearWatch();
       abandonRequest();
-      emit({ status: 'updating', reading: snapshot.reading });
+      emit({ status: 'updating', reading: snapshot.reading, permissionDenied: snapshot.permissionDenied });
     },
 
     stop: () => {
@@ -207,17 +212,17 @@ export function createLocationTracker(geolocation: Geolocation | null | undefine
       generation += 1;
       clearWatch();
       abandonRequest();
-      emit({ status: 'updating', reading: null });
+      emit({ status: 'updating', reading: null, permissionDenied: false });
     },
 
     refresh: () => {
       if (!running) return;
       generation += 1;
       latestTimestamp = -Infinity;
-      emit({ status: 'updating', reading: snapshot.reading });
+      emit({ status: 'updating', reading: snapshot.reading, permissionDenied: snapshot.permissionDenied });
 
       if (!supportsLocation(geolocation)) {
-        emit({ status: 'unavailable', reading: null });
+        emit({ status: 'unavailable', reading: null, permissionDenied: false });
         return;
       }
 

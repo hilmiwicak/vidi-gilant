@@ -11,7 +11,9 @@ type IconProps = {
 };
 
 export function Icon({ name, size = 24, weight, rotate, flipX, className = '' }: IconProps) {
-  const transform = [flipX ? 'scaleX(-1)' : '', rotate ? `rotate(${rotate}deg)` : ''].filter(Boolean).join(' ');
+  const transform = [flipX ? 'scaleX(-1)' : '', rotate !== undefined ? `rotate(${rotate}deg)` : '']
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <span
