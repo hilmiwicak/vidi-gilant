@@ -1,0 +1,501 @@
+// @vitest-environment jsdom
+import { StrictMode, act, type ReactElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LOCATION_TIMEOUT_MS } from '../hunt/location';
+import type { Stop } from '../hunt/types';
+import { Puzzle } from './Puzzle';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+type WatchRecord = {
+  success: PositionCallback;
+  error: PositionErrorCallback;
+  options: PositionOptions | undefined;
+};
+
+class FakeGeolocation {
+  nextWatchId = 1;
+  watches = new Map<number, WatchRecord>();
+  requests: WatchRecord[] = [];
+
+  watchPosition = vi.fn((success: PositionCallback, error: PositionErrorCallback, options?: PositionOptions) => {
+    const id = this.nextWatchId;
+    this.nextWatchId += 1;
+    this.watches.set(id, { success, error, options });
+    return id;
+  });
+
+  clearWatch = vi.fn((id: number) => {
+    this.watches.delete(id);
+  });
+
+  getCurrentPosition = vi.fn((success: PositionCallback, error: PositionErrorCallback, options?: PositionOptions) => {
+    this.requests.push({ success, error, options });
+  });
+
+  get activeWatch(): WatchRecord {
+    const records = [...this.watches.values()];
+    const record = records[records.length - 1];
+    if (!record) throw new Error('No active watch');
+    return record;
+  }
+
+  get lastRequest(): WatchRecord {
+    const record = this.requests[this.requests.length - 1];
+    if (!record) throw new Error('No position request');
+    return record;
+  }
+}
+
+const counter = { boxes: 4, onSubtract: () => {}, onAdd: () => {} };
+
+let geolocationDescriptor: PropertyDescriptor | undefined;
+let visibility: DocumentVisibilityState = 'visible';
+let geo: FakeGeolocation;
+let container: HTMLDivElement | undefined;
+let root: Root | undefined;
+
+function installGeolocation(value: FakeGeolocation | undefined) {
+  Object.defineProperty(navigator, 'geolocation', { configurable: true, value });
+}
+
+function setVisibility(next: DocumentVisibilityState) {
+  visibility = next;
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+}
+
+function mount(element: ReactElement) {
+  container = document.createElement('div');
+  document.body.append(container);
+  root = createRoot(container);
+  act(() => root?.render(element));
+}
+
+function rerender(element: ReactElement) {
+  act(() => root?.render(element));
+}
+
+function unmount() {
+  act(() => root?.unmount());
+  root = undefined;
+  container?.remove();
+  container = undefined;
+}
+
+function stopAt(lat: number, lng: number, id = 'stop-a', name = 'Secret Place, Somewhere'): Stop {
+  return {
+    id,
+    name,
+    lat,
+    lng,
+    puzzle: { lead: 'Where do you usually', phrase: 'buy kue cucur?', clue: 'Near the corner.' },
+    referencePhoto: '',
+    outlineImage: '',
+    code: '1234',
+  };
+}
+
+function positionAt(lat: number, lng: number, accuracy = 5, timestamp = 0): GeolocationPosition {
+  return {
+    coords: {
+      latitude: lat,
+      longitude: lng,
+      accuracy,
+      altitude: null,
+      altitudeAccuracy: null,
+      heading: null,
+      speed: null,
+    },
+    timestamp,
+  } as unknown as GeolocationPosition;
+}
+
+function positionError(code: number): GeolocationPositionError {
+  return {
+    code,
+    message: '',
+    PERMISSION_DENIED: 1,
+    POSITION_UNAVAILABLE: 2,
+    TIMEOUT: 3,
+  } as GeolocationPositionError;
+}
+
+function feedWatch(position: GeolocationPosition) {
+  act(() => geo.activeWatch.success(position));
+}
+
+function failWatch(code: number) {
+  act(() => geo.activeWatch.error(positionError(code)));
+}
+
+function feedRequest(position: GeolocationPosition) {
+  act(() => geo.lastRequest.success(position));
+}
+
+function failRequest(code: number) {
+  act(() => geo.lastRequest.error(positionError(code)));
+}
+
+function screenText(): string {
+  return container?.textContent ?? '';
+}
+
+function click(label: string) {
+  const button = [...(container?.querySelectorAll('button') ?? [])].find((candidate) =>
+    candidate.textContent?.includes(label),
+  );
+  if (!button) throw new Error(`No button labelled "${label}"`);
+  act(() => {
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+}
+
+function renderPuzzle(stop = stopAt(0, 0), onImHere = vi.fn(), strict = false) {
+  const element = <Puzzle stop={stop} counter={counter} onImHere={onImHere} />;
+  mount(strict ? <StrictMode>{element}</StrictMode> : element);
+  return onImHere;
+}
+
+beforeEach(() => {
+  visibility = 'visible';
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibility });
+  Object.defineProperty(document, 'hidden', { configurable: true, get: () => visibility === 'hidden' });
+
+  geolocationDescriptor = Object.getOwnPropertyDescriptor(navigator, 'geolocation');
+  geo = new FakeGeolocation();
+  installGeolocation(geo);
+});
+
+afterEach(() => {
+  unmount();
+
+  if (geolocationDescriptor) Object.defineProperty(navigator, 'geolocation', geolocationDescriptor);
+  else Reflect.deleteProperty(navigator, 'geolocation');
+
+  Reflect.deleteProperty(document, 'visibilityState');
+  Reflect.deleteProperty(document, 'hidden');
+  vi.useRealTimers();
+});
+
+describe('Puzzle live distance', () => {
+  it('shows Updating until a usable reading arrives, then the live distance', () => {
+    renderPuzzle(stopAt(0, 0));
+
+    expect(screenText()).toContain('Updating…');
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);
+    expect(geo.getCurrentPosition.mock.calls[0][2]).toMatchObject({
+      enableHighAccuracy: true,
+      maximumAge: 0,
+      timeout: LOCATION_TIMEOUT_MS,
+    });
+
+    feedWatch(positionAt(0.0005, 0));
+
+    expect(screenText()).toContain('56 m');
+    expect(screenText()).not.toContain('Updating…');
+    expect(screenText()).not.toContain('navigation');
+    expect(container?.querySelector('.bg-gold')).not.toBeNull();
+  });
+
+  it('uses whole metres below 1 km and one-decimal kilometres at or above 1 km', () => {
+    renderPuzzle(stopAt(0, 0));
+
+    feedWatch(positionAt(0.01, 0));
+    expect(screenText()).toContain('1.1 km');
+
+    feedWatch(positionAt(0.0005, 0));
+    expect(screenText()).toContain('56 m');
+  });
+
+  it('keeps the numeric distance below 50 m and never arrives automatically', () => {
+    const onImHere = renderPuzzle(stopAt(0, 0));
+
+    feedWatch(positionAt(0, 0));
+
+    expect(screenText()).toContain('0 m');
+    expect(onImHere).not.toHaveBeenCalled();
+    expect(screenText()).not.toContain('You found it!');
+  });
+
+  it('accepts exactly 100 m accuracy and refuses to replace the last good distance with a weak one', () => {
+    renderPuzzle(stopAt(0, 0));
+
+    feedWatch(positionAt(0.0005, 0, 100));
+    expect(screenText()).toContain('56 m');
+    expect(screenText()).not.toContain('Weak signal.');
+
+    feedWatch(positionAt(0, 0, 100.1));
+
+    expect(screenText()).toContain('56 m');
+    expect(screenText()).toContain('Weak signal.');
+    expect(screenText()).toContain('This distance may be off.');
+    expect(screenText()).not.toContain('0 m');
+  });
+
+  it('shows On hold with the weak note when the first reading is weak', () => {
+    renderPuzzle(stopAt(0, 0));
+
+    feedWatch(positionAt(0, 0, 150));
+
+    expect(screenText()).toContain('On hold');
+    expect(screenText()).toContain('Weak signal.');
+    expect(screenText()).toContain('This distance may be off.');
+    expect(screenText()).toContain('location_on');
+    expect(screenText()).not.toContain('0 m');
+    expect(screenText()).not.toContain("isn't coming through");
+  });
+
+  it('handles missing geolocation support without throwing', () => {
+    installGeolocation(undefined);
+
+    renderPuzzle(stopAt(0, 0));
+
+    expect(screenText()).toContain('On hold');
+    expect(screenText()).toContain("Your location isn't coming through right now.");
+    expect(screenText()).toContain('location_on');
+    expect(screenText()).not.toContain('Updating…');
+    expect(container?.querySelector('.bg-gold')).not.toBeNull();
+  });
+
+  it('handles denied permission and unavailable position as On hold', () => {
+    renderPuzzle(stopAt(0, 0));
+    failWatch(1);
+    expect(screenText()).toContain('On hold');
+    expect(screenText()).toContain("Your location isn't coming through right now.");
+
+    unmount();
+    renderPuzzle(stopAt(0, 0));
+    failRequest(2);
+    expect(screenText()).toContain('On hold');
+    expect(screenText()).toContain("Your location isn't coming through right now.");
+  });
+
+  it('leaves Updating on a timeout, then recovers on a later reading', () => {
+    vi.useFakeTimers();
+    renderPuzzle(stopAt(0, 0));
+
+    expect(screenText()).toContain('Updating…');
+
+    act(() => vi.advanceTimersByTime(LOCATION_TIMEOUT_MS));
+
+    expect(screenText()).not.toContain('Updating…');
+    expect(screenText()).toContain('On hold');
+    expect(screenText()).toContain("Your location isn't coming through right now.");
+
+    feedWatch(positionAt(0.0005, 0));
+    expect(screenText()).toContain('56 m');
+  });
+
+  it.each(['browser', 'tracker'])('keeps the live watch distance after a %s one-shot timeout', (source) => {
+    vi.useFakeTimers();
+    renderPuzzle();
+    feedWatch(positionAt(0.0005, 0));
+
+    if (source === 'browser') failRequest(3);
+    else act(() => vi.advanceTimersByTime(LOCATION_TIMEOUT_MS));
+
+    expect(screenText()).toContain('56 m');
+    feedWatch(positionAt(0.0004, 0));
+    expect(screenText()).toContain('44 m');
+  });
+
+  it('ignores a late one-shot fix measured before the current watch fix', () => {
+    renderPuzzle();
+    feedWatch(positionAt(0.0005, 0, 5, 2000));
+    feedRequest(positionAt(0.01, 0, 5, 1000));
+    expect(screenText()).toContain('56 m');
+  });
+
+  it('clears a previously good distance after a location error', () => {
+    renderPuzzle(stopAt(0, 0));
+
+    feedRequest(positionAt(0.0005, 0));
+    expect(screenText()).toContain('56 m');
+
+    failWatch(1);
+
+    expect(screenText()).not.toContain('56 m');
+    expect(screenText()).toContain('On hold');
+    expect(screenText()).toContain("Your location isn't coming through right now.");
+    expect(screenText()).not.toContain('Weak signal.');
+  });
+
+  it('refresh shows Updating and requests a genuinely fresh position', () => {
+    renderPuzzle(stopAt(0, 0));
+
+    feedRequest(positionAt(0.0005, 0));
+    expect(screenText()).toContain('56 m');
+
+    const oldWatch = geo.activeWatch;
+    click('Refresh location');
+
+    expect(screenText()).toContain('Updating…');
+    expect(screenText()).not.toContain('56 m');
+    expect(geo.watchPosition).toHaveBeenCalledTimes(2);
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(2);
+
+    act(() => oldWatch.success(positionAt(0.02, 0)));
+    expect(screenText()).toContain('Updating…');
+    expect(screenText()).not.toContain('2.2 km');
+
+    feedRequest(positionAt(0.01, 0));
+
+    expect(screenText()).toContain('1.1 km');
+    expect(screenText()).not.toContain('56 m');
+  });
+
+  it('coalesces repeated refresh taps and ignores older results', () => {
+    renderPuzzle(stopAt(0, 0));
+
+    click('Refresh location');
+    click('Refresh location');
+
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);
+    expect(geo.watches.size).toBe(1);
+
+    feedRequest(positionAt(0.02, 0));
+
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(2);
+    expect(screenText()).toContain('Updating…');
+    expect(screenText()).not.toContain('2.2 km');
+
+    feedRequest(positionAt(0.0005, 0));
+
+    expect(screenText()).toContain('56 m');
+    expect(geo.watches.size).toBe(1);
+  });
+
+  it('restarts tracking and fetches a fresh position when the page becomes visible', () => {
+    renderPuzzle(stopAt(0, 0));
+
+    feedRequest(positionAt(0.0005, 0));
+    expect(screenText()).toContain('56 m');
+
+    const oldWatch = geo.activeWatch;
+    setVisibility('hidden');
+
+    expect(geo.clearWatch).toHaveBeenCalledTimes(1);
+    act(() => oldWatch.success(positionAt(0.02, 0)));
+    expect(screenText()).not.toContain('2.2 km');
+
+    setVisibility('visible');
+
+    expect(screenText()).toContain('Updating…');
+    expect(geo.watchPosition).toHaveBeenCalledTimes(2);
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(2);
+
+    feedWatch(positionAt(0.01, 0));
+
+    expect(screenText()).toContain('1.1 km');
+  });
+
+  it('retains the last good distance when the first fix after resume is weak', () => {
+    renderPuzzle();
+    feedWatch(positionAt(0.0005, 0));
+    setVisibility('hidden');
+    setVisibility('visible');
+
+    expect(screenText()).toContain('Updating…');
+    expect(screenText()).not.toContain('56 m');
+    feedWatch(positionAt(0, 0, 150));
+    expect(screenText()).toContain('56 m');
+    expect(screenText()).toContain('Weak signal.');
+
+    feedWatch(positionAt(0.0004, 0));
+    expect(screenText()).toContain('44 m');
+    expect(screenText()).not.toContain('Weak signal.');
+  });
+
+  it('does not start tracking while mounted hidden', () => {
+    setVisibility('hidden');
+    renderPuzzle(stopAt(0, 0));
+
+    expect(geo.watchPosition).not.toHaveBeenCalled();
+    expect(geo.getCurrentPosition).not.toHaveBeenCalled();
+    expect(screenText()).toContain('Updating…');
+
+    setVisibility('visible');
+
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);
+  });
+
+  it('cleans up the watch and visibility listener on unmount', () => {
+    renderPuzzle(stopAt(0, 0));
+    const oldWatch = geo.activeWatch;
+
+    unmount();
+
+    expect(geo.clearWatch).toHaveBeenCalledTimes(1);
+    expect(geo.watches.size).toBe(0);
+
+    expect(() => oldWatch.success(positionAt(0.0005, 0))).not.toThrow();
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(geo.watchPosition).toHaveBeenCalledTimes(1);
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores the discarded first pass under Strict Mode', () => {
+    renderPuzzle(stopAt(0, 0), vi.fn(), true);
+
+    expect(geo.watchPosition).toHaveBeenCalledTimes(2);
+    expect(geo.clearWatch).toHaveBeenCalledTimes(1);
+    expect(geo.watches.size).toBe(1);
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(2);
+
+    const [first, second] = geo.requests;
+
+    act(() => first.success(positionAt(0.02, 0)));
+    expect(screenText()).toContain('Updating…');
+    expect(screenText()).not.toContain('2.2 km');
+
+    act(() => second.success(positionAt(0.0005, 0)));
+    expect(screenText()).toContain('56 m');
+  });
+
+  it('resets on a Stop change and ignores callbacks from the previous Stop', () => {
+    const stopA = stopAt(0, 0, 'stop-a');
+    const stopB = stopAt(0.01, 0, 'stop-b');
+    renderPuzzle(stopA);
+
+    feedRequest(positionAt(0.0005, 0));
+    expect(screenText()).toContain('56 m');
+
+    const oldWatch = geo.activeWatch;
+    rerender(<Puzzle stop={stopB} counter={counter} onImHere={vi.fn()} />);
+
+    expect(screenText()).toContain('Updating…');
+    expect(screenText()).not.toContain('56 m');
+    expect(geo.watchPosition).toHaveBeenCalledTimes(2);
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(2);
+
+    act(() => oldWatch.success(positionAt(0.0005, 0)));
+    expect(screenText()).toContain('Updating…');
+
+    feedWatch(positionAt(0.0005, 0));
+    expect(screenText()).toContain('1.1 km');
+  });
+
+  it('keeps Clue, Refresh location, Having trouble, the Boxes counter and no Stop details', () => {
+    const onImHere = renderPuzzle(stopAt(0, 0));
+
+    expect(screenText()).toContain('Need a Clue?');
+    expect(screenText()).toContain('Refresh location');
+    expect(screenText()).toContain('Having trouble');
+    expect(screenText()).toContain('at the location?');
+    expect(container?.querySelector('[aria-label="One box less"]')).not.toBeNull();
+    expect(screenText()).not.toContain('Secret Place');
+    expect(screenText().toLowerCase()).not.toContain('maps');
+
+    click('Having trouble');
+    expect(onImHere).toHaveBeenCalledTimes(1);
+
+    click('Need a Clue?');
+    expect(screenText()).toContain('Near the corner.');
+  });
+});

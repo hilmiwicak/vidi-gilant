@@ -1,3 +1,5 @@
+import { LOCATION_OPTIONS } from './location';
+
 type OrientationWithPermission = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<unknown>;
 };
@@ -13,7 +15,7 @@ function ignore() {
  */
 export function requestPointerPermissions(): void {
   if ('geolocation' in navigator) {
-    navigator.geolocation.getCurrentPosition(ignore, ignore, { enableHighAccuracy: true, timeout: 10_000 });
+    navigator.geolocation.getCurrentPosition(ignore, ignore, LOCATION_OPTIONS);
   }
 
   (DeviceOrientationEvent as OrientationWithPermission).requestPermission?.().catch(ignore);

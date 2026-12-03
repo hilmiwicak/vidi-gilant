@@ -6,7 +6,10 @@ import { Icon } from '../components/Icon';
 import { Ornament, OrnamentBox, Screen } from '../components/Screen';
 import { TextLink } from '../components/TextLink';
 import type { CounterProps } from '../components/Screen';
+import { formatDistance } from '../hunt/format';
+import { pointerView, type PointerView } from '../hunt/pointer';
 import type { Stop } from '../hunt/types';
+import { useLiveLocation } from '../hunt/useLiveLocation';
 
 type PuzzleProps = {
   stop: Stop;
@@ -15,17 +18,15 @@ type PuzzleProps = {
   onImHere: () => void;
 };
 
-// Phase 4 replaces these with the live distance and bearing.
-const PLACEHOLDER_DISTANCE = '450 m';
-const PLACEHOLDER_BEARING = 28;
-
 /**
- * The Puzzle screen, the approved "Puzzle - Puzzle" frame, compacted to fit one
- * iPhone viewport: the gold disc takes whatever height is left over, so it stays
- * as large as the phone allows, and a long Puzzle steps down one type size.
+ * The Puzzle screen, using the approved "Puzzle - No compass" layout, compacted
+ * to fit one iPhone viewport without scrolling: the gold disc takes whatever
+ * height is left over, so it stays as large as the phone allows.
  */
 export function Puzzle({ stop, counter, onImHere }: PuzzleProps) {
   const [clueOpen, setClueOpen] = useState(false);
+  const location = useLiveLocation(stop.id);
+  const pointer = pointerView(location, stop);
   // Longer Puzzles step down a size so the heading can never crowd the disc
   // off the bottom of a short phone screen.
   const leadSize = stop.puzzle.lead.length > 26 ? 'text-[26px]' : 'text-[30px]';
@@ -61,18 +62,70 @@ export function Puzzle({ stop, counter, onImHere }: PuzzleProps) {
           className="w-full"
           onClick={() => setClueOpen(true)}
         />
-        <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-0.5">
-          <div className="flex min-h-[80px] w-full flex-1 items-center justify-center">
-            <div className="relative flex aspect-square h-full max-h-[236px] items-center justify-center rounded-full bg-gold">
-              <Icon name="navigation" size={128} weight={700} rotate={PLACEHOLDER_BEARING} />
-            </div>
-          </div>
-          <p className="font-display text-[40px] font-extrabold leading-[1.1] text-ink">{PLACEHOLDER_DISTANCE}</p>
-        </div>
-        <ButtonOutline icon="refresh" label="Refresh location" className="w-full" />
+        <Pointer view={pointer} />
+        <ButtonOutline icon="refresh" label="Refresh location" className="w-full" onClick={location.refresh} />
         <TextLink label="Having trouble" sub="at the location?" onClick={onImHere} />
       </div>
     </Screen>
+  );
+}
+
+/**
+ * The gold disc with the distance, or the documented non-distance states. The
+ * disc fills the row it is given (between the Clue button and the buttons
+ * below), and its contents scale with it via container query units, so it can
+ * never push the screen into a scroll.
+ */
+function Pointer({ view }: { view: PointerView }) {
+  const showLocationIcon = view.kind === 'weak' || view.kind === 'unavailable';
+
+  return (
+    <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-1" aria-live="polite" aria-atomic="true">
+      <div className="flex min-h-[80px] w-full flex-1 items-center justify-center">
+        <div
+          className="flex aspect-square h-full max-h-[236px] items-center justify-center rounded-full bg-gold text-ink"
+          style={{ containerType: 'inline-size' }}
+        >
+          {view.kind === 'distance' ? <DistanceText text={formatDistance(view.distanceM)} /> : null}
+          {view.kind === 'updating' ? (
+            <p className="font-display text-[16cqw] font-extrabold leading-[1.2] text-ink">Updating…</p>
+          ) : null}
+          {showLocationIcon ? <Icon name="location_on" size="54cqw" weight={700} /> : null}
+        </div>
+      </div>
+
+      {view.kind === 'weak' || view.kind === 'unavailable' ? (
+        <p className="font-display text-[30px] font-extrabold leading-[1.1] text-ink">On hold</p>
+      ) : null}
+
+      {view.kind === 'distance' && view.weak ? <WeakNote /> : null}
+      {view.kind === 'weak' ? <WeakNote /> : null}
+      {view.kind === 'unavailable' ? <NoLocationNote /> : null}
+    </div>
+  );
+}
+
+function DistanceText({ text }: { text: string }) {
+  const size = text.length > 6 ? 'text-[21cqw]' : 'text-[26cqw]';
+
+  return <p className={`whitespace-nowrap font-display ${size} font-extrabold leading-[1.1] text-ink`}>{text}</p>;
+}
+
+function WeakNote() {
+  return (
+    <p className="w-full text-center font-body text-[18px] font-semibold leading-[1.25] text-ink">
+      Weak signal.
+      <br />
+      This distance may be off.
+    </p>
+  );
+}
+
+function NoLocationNote() {
+  return (
+    <p className="w-full text-center font-body text-[18px] font-semibold leading-[1.25] text-ink">
+      Your location isn't coming through right now.
+    </p>
   );
 }
 
