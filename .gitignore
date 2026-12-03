@@ -10,6 +10,7 @@ media-raw/
 .wrangler/
 node_modules/
 dist/
+.playwright-cli/
 
 # Ralph runtime state and local logs
 .ralph-runner/
