@@ -7,8 +7,7 @@ import { PermissionAlert } from '../components/PermissionAlert';
 import { Ornament, OrnamentBox, Screen } from '../components/Screen';
 import { TextLink } from '../components/TextLink';
 import type { CounterProps } from '../components/Screen';
-import { formatDistance } from '../hunt/format';
-import { arrowRotationDeg } from '../hunt/heading';
+
 import { pointerView, type PointerView } from '../hunt/pointer';
 import {
   checkKnownPermissions,
@@ -38,9 +37,17 @@ type PuzzleProps = {
 export function Puzzle({ stop, counter, onImHere }: PuzzleProps) {
   const [clueOpen, setClueOpen] = useState(false);
   const location = useLiveLocation(stop.id);
-  const pointer = pointerView(location, stop);
-  const headingDeg = useCompassHeading(stop.id);
+  const compass = useCompassHeading(stop.id);
   const screenAngleDeg = useScreenAngle();
+  const [lastArrow, setLastArrow] = useState<{ stopId: string; rotationDeg: number } | null>(null);
+  const pointer = pointerView(location, stop, { ...compass, screenAngleDeg });
+  const hasPreviousArrow = lastArrow?.stopId === stop.id;
+  const canDimPreviousArrow = hasPreviousArrow && compass.ready && compass.headingDeg !== null;
+  if (pointer.kind === 'updating' && !canDimPreviousArrow) pointer.arrowRotationDeg = null;
+
+  if (!hasPreviousArrow || (compass.ready && compass.headingDeg === null)) {
+    if (lastArrow) setLastArrow(null);
+  }
 
   const [permissionAlert, setPermissionAlert] = useState<PermissionMessage | null>(null);
   const [checkingPermissions, setCheckingPermissions] = useState(false);
@@ -157,7 +164,17 @@ export function Puzzle({ stop, counter, onImHere }: PuzzleProps) {
           className="w-full"
           onClick={() => setClueOpen(true)}
         />
-        <Pointer view={pointer} headingDeg={headingDeg} screenAngleDeg={screenAngleDeg} />
+        <Pointer
+          view={pointer}
+          onArrowRendered={(rotationDeg) => {
+            setLastArrow((current) => {
+              if (rotationDeg === null) return current?.stopId === stop.id ? null : current;
+              return current?.stopId === stop.id && current.rotationDeg === rotationDeg
+                ? current
+                : { stopId: stop.id, rotationDeg };
+            });
+          }}
+        />
         <ButtonOutline icon="refresh" label="Refresh location" className="w-full" onClick={location.refresh} />
         <TextLink label="Having trouble" sub="at the location?" onClick={onImHere} />
       </div>
@@ -174,22 +191,31 @@ export function Puzzle({ stop, counter, onImHere }: PuzzleProps) {
  */
 function Pointer({
   view,
-  headingDeg,
-  screenAngleDeg,
+  onArrowRendered,
 }: {
   view: PointerView;
-  headingDeg: number | null;
-  screenAngleDeg: number;
+  onArrowRendered: (rotationDeg: number | null) => void;
 }) {
-  const bearingDeg = view.kind === 'distance' || view.kind === 'updating' ? view.bearingDeg : null;
-  const arrowRotation =
-    bearingDeg !== null && headingDeg !== null ? arrowRotationDeg(bearingDeg, headingDeg, screenAngleDeg) : null;
+  const arrowRotation = view.kind === 'distance' || view.kind === 'updating' ? view.arrowRotationDeg : null;
+  useEffect(() => onArrowRendered(arrowRotation), [arrowRotation, onArrowRendered]);
   const hasArrow = arrowRotation !== null;
   const showLocationIcon = view.kind === 'weak' || view.kind === 'unavailable';
   const updating = view.kind === 'updating';
+  const announcement =
+    view.kind === 'distance'
+      ? `${view.distanceText}${view.weak ? '. Weak signal. This distance may be off.' : ''}`
+      : view.kind === 'updating'
+        ? 'Updating…'
+        : view.kind === 'weak'
+          ? 'On hold. Weak signal. This distance may be off.'
+          : "On hold. Your location isn't coming through right now.";
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-1" aria-live="polite" aria-atomic="true">
+    <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-1">
+      {/* Heading changes rotate an aria-hidden icon, never this live region. */}
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </p>
       <div className="flex min-h-[80px] w-full flex-1 items-center justify-center">
         <div
           className="relative flex aspect-square h-full max-h-[236px] items-center justify-center rounded-full bg-gold text-ink"
@@ -201,24 +227,24 @@ function Pointer({
               size="54cqw"
               weight={700}
               rotate={arrowRotation}
-              className={updating ? 'opacity-40' : ''}
+              className={updating ? 'opacity-30' : ''}
             />
           ) : null}
-          {!hasArrow && view.kind === 'distance' ? <DistanceText text={formatDistance(view.distanceM)} /> : null}
+          {!hasArrow && view.kind === 'distance' ? <DistanceText text={view.distanceText} /> : null}
           {!hasArrow && updating ? <UpdatingText /> : null}
           {showLocationIcon ? <Icon name="location_on" size="54cqw" weight={700} /> : null}
         </div>
       </div>
 
-      {hasArrow && view.kind === 'distance' ? <DistanceBelow text={formatDistance(view.distanceM)} /> : null}
+      {hasArrow && view.kind === 'distance' ? <DistanceBelow text={view.distanceText} /> : null}
       {hasArrow && updating ? <UpdatingBelow /> : null}
 
       {view.kind === 'weak' || view.kind === 'unavailable' ? (
         <p className="font-display text-[30px] font-extrabold leading-[1.1] text-ink">On hold</p>
       ) : null}
 
-      {view.kind === 'distance' && view.weak ? <WeakNote /> : null}
-      {view.kind === 'weak' ? <WeakNote /> : null}
+      {view.kind === 'distance' && view.far ? <FarNote /> : null}
+      {(view.kind === 'distance' && view.weak) || view.kind === 'weak' ? <WeakNote /> : null}
       {view.kind === 'unavailable' ? <NoLocationNote /> : null}
     </div>
   );
@@ -240,6 +266,10 @@ function UpdatingText() {
 
 function UpdatingBelow() {
   return <p className="whitespace-nowrap font-display text-[36px] font-extrabold leading-[1.05] text-ink">Updating…</p>;
+}
+
+function FarNote() {
+  return <p className="font-hand text-[40px] font-bold leading-none text-accent">still a way to go</p>;
 }
 
 function WeakNote() {

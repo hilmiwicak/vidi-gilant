@@ -16,12 +16,19 @@ function isUsableHeading(event: DeviceOrientationEvent): number | null {
 /**
  * North-referenced heading while the Puzzle is mounted and visible. The
  * listener is removed on hide, Stop change and unmount, and no GPS tracker is
- * touched here. The value lives only in this component.
+ * touched here. The value lives only in this component. The Pointer adds the
+ * visible screen angle when calculating its rotation.
  */
-export function useCompassHeading(resetKey: string): number | null {
-  const [snapshot, setSnapshot] = useState<{ key: string; headingDeg: number | null }>({
+export type CompassSnapshot = {
+  headingDeg: number | null;
+  /** False until the first north-referenced event in this visible visit. */
+  ready: boolean;
+};
+
+export function useCompassHeading(resetKey: string): CompassSnapshot {
+  const [snapshot, setSnapshot] = useState<{ key: string; compass: CompassSnapshot }>({
     key: resetKey,
-    headingDeg: null,
+    compass: { headingDeg: null, ready: false },
   });
   const lastHeading = useRef<number | null>(null);
   const headingSource = useRef<string | null>(null);
@@ -43,7 +50,7 @@ export function useCompassHeading(resetKey: string): number | null {
         if (lastHeading.current !== null && headingSource.current === event.type) {
           lastHeading.current = null;
           headingSource.current = null;
-          setSnapshot({ key: resetKey, headingDeg: null });
+          setSnapshot({ key: resetKey, compass: { headingDeg: null, ready: true } });
         }
         return;
       }
@@ -53,7 +60,7 @@ export function useCompassHeading(resetKey: string): number | null {
 
       lastHeading.current = next;
       headingSource.current = event.type;
-      setSnapshot({ key: resetKey, headingDeg: next });
+      setSnapshot({ key: resetKey, compass: { headingDeg: next, ready: true } });
     };
 
     const attach = () => {
@@ -80,7 +87,7 @@ export function useCompassHeading(resetKey: string): number | null {
 
       const hadHeading = lastHeading.current !== null;
       detach();
-      if (hadHeading) setSnapshot({ key: resetKey, headingDeg: null });
+      if (hadHeading) setSnapshot({ key: resetKey, compass: { headingDeg: null, ready: false } });
     };
 
     document.addEventListener('visibilitychange', sync);
@@ -93,11 +100,12 @@ export function useCompassHeading(resetKey: string): number | null {
   }, [resetKey]);
 
   if (snapshot.key !== resetKey) {
-    setSnapshot({ key: resetKey, headingDeg: null });
-    return null;
+    const compass = { headingDeg: null, ready: false };
+    setSnapshot({ key: resetKey, compass });
+    return compass;
   }
 
-  return snapshot.headingDeg;
+  return snapshot.compass;
 }
 
 /** The viewport's rotation from the device's natural orientation, in degrees. */

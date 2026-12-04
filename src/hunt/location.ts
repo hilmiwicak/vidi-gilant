@@ -49,7 +49,9 @@ const INITIAL: LocationSnapshot = { status: 'updating', reading: null, permissio
 
 function toReading(position: GeolocationPosition): LocationReading | null {
   const { latitude, longitude, accuracy } = position.coords;
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy)) return null;
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) || accuracy < 0) {
+    return null;
+  }
 
   return { lat: latitude, lng: longitude, accuracyM: accuracy };
 }

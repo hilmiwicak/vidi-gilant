@@ -177,6 +177,21 @@ function alertElement(): Element | null {
   return container?.querySelector('[role="alertdialog"]') ?? null;
 }
 
+function countText(text: string): number {
+  const walker = document.createTreeWalker(container ?? document.body, NodeFilter.SHOW_TEXT);
+  let count = 0;
+  let node = walker.nextNode();
+  while (node) {
+    if (!node.parentElement?.closest('.sr-only')) count += (node.textContent?.split(text).length ?? 1) - 1;
+    node = walker.nextNode();
+  }
+  return count;
+}
+
+function pointerAnnouncement(): string {
+  return container?.querySelector('[role="status"]')?.textContent ?? '';
+}
+
 function renderPuzzle(stop = stopAt(0, 0), onImHere = vi.fn(), strict = false) {
   const element = <Puzzle stop={stop} counter={counter} onImHere={onImHere} />;
   mount(strict ? <StrictMode>{element}</StrictMode> : element);
@@ -230,9 +245,12 @@ describe('Puzzle live distance', () => {
 
     feedWatch(positionAt(0.01, 0));
     expect(screenText()).toContain('1.1 km');
+    expect(screenText()).toContain('still a way to go');
+    expect(countText('still a way to go')).toBe(1);
 
     feedWatch(positionAt(0.0005, 0));
     expect(screenText()).toContain('56 m');
+    expect(screenText()).not.toContain('still a way to go');
   });
 
   it('keeps the numeric distance below 50 m and never arrives automatically', () => {
@@ -243,6 +261,7 @@ describe('Puzzle live distance', () => {
     expect(screenText()).toContain('0 m');
     expect(onImHere).not.toHaveBeenCalled();
     expect(screenText()).not.toContain('You found it!');
+    expect(screenText()).not.toContain("You're here!");
   });
 
   it('accepts exactly 100 m accuracy and refuses to replace the last good distance with a weak one', () => {
@@ -258,6 +277,39 @@ describe('Puzzle live distance', () => {
     expect(screenText()).toContain('Weak signal.');
     expect(screenText()).toContain('This distance may be off.');
     expect(screenText()).not.toContain('0 m');
+    expect(countText('Weak signal.')).toBe(1);
+    expect(countText('This distance may be off.')).toBe(1);
+    expect(screenText()).not.toContain('On hold');
+    expect(pointerAnnouncement()).toBe('56 m. Weak signal. This distance may be off.');
+  });
+
+  it('retains the last good arrow without replacing it from a weak reading', () => {
+    renderPuzzle(stopAt(0.01, 0));
+    feedWatch(positionAt(0, 0));
+    dispatchHeading(0);
+    expect(arrowElement()?.style.transform).toBe('rotate(0deg)');
+
+    feedWatch(positionAt(0, 0.01, 150));
+
+    expect(screenText()).toContain('1.1 km');
+    expect(screenText()).toContain('Weak signal.');
+    expect(arrowElement()?.style.transform).toBe('rotate(0deg)');
+    expect(arrowElement()?.classList.contains('opacity-30')).toBe(false);
+  });
+
+  it('uses the No compass treatment with the retained distance and one weak note', () => {
+    renderPuzzle(stopAt(0.01, 0));
+    feedWatch(positionAt(0, 0));
+    dispatchHeading(0);
+    dispatchHeading(null);
+    feedWatch(positionAt(0, 0.01, 150));
+
+    expect(arrowElement()).toBeNull();
+    expect(screenText()).toContain('1.1 km');
+    expect(countText('Weak signal.')).toBe(1);
+    expect(countText('This distance may be off.')).toBe(1);
+    expect(screenText()).not.toContain('On hold');
+    expect(screenText()).not.toContain("Your location isn't coming through right now.");
   });
 
   it('shows On hold with the weak note when the first reading is weak', () => {
@@ -273,6 +325,17 @@ describe('Puzzle live distance', () => {
     expect(screenText()).not.toContain("isn't coming through");
   });
 
+  it('rejects negative accuracy instead of treating it as a usable position', () => {
+    renderPuzzle(stopAt(0, 0));
+
+    feedWatch(positionAt(0.0005, 0, -1));
+
+    expect(screenText()).toContain('On hold');
+    expect(screenText()).toContain("Your location isn't coming through right now.");
+    expect(screenText()).not.toContain('56 m');
+    expect(screenText()).not.toContain('Weak signal.');
+  });
+
   it('handles missing geolocation support without throwing', () => {
     installGeolocation(undefined);
 
@@ -282,6 +345,8 @@ describe('Puzzle live distance', () => {
     expect(screenText()).toContain("Your location isn't coming through right now.");
     expect(screenText()).toContain('location_on');
     expect(screenText()).not.toContain('Updating…');
+    expect(countText("Your location isn't coming through right now.")).toBe(1);
+    expect(arrowElement()).toBeNull();
     expect(container?.querySelector('.bg-gold')).not.toBeNull();
   });
 
@@ -359,6 +424,8 @@ describe('Puzzle live distance', () => {
 
     expect(screenText()).toContain('Updating…');
     expect(screenText()).not.toContain('56 m');
+    expect(screenText()).not.toContain('still a way to go');
+    expect(pointerAnnouncement()).toBe('Updating…');
     expect(geo.watchPosition).toHaveBeenCalledTimes(2);
     expect(geo.getCurrentPosition).toHaveBeenCalledTimes(2);
 
@@ -425,6 +492,7 @@ describe('Puzzle live distance', () => {
 
     expect(screenText()).toContain('Updating…');
     expect(screenText()).not.toContain('56 m');
+    expect(screenText()).not.toContain('Weak signal.');
     feedWatch(positionAt(0, 0, 150));
     expect(screenText()).toContain('56 m');
     expect(screenText()).toContain('Weak signal.');
@@ -531,11 +599,15 @@ describe('Puzzle compass arrow', () => {
 
     expect(screenText()).toContain('1.1 km');
     expect(arrowElement()).toBeNull();
+    const disc = container?.querySelector('.bg-gold');
+    expect(disc?.textContent).toContain('1.1 km');
 
     dispatchHeading(0);
 
     expect(arrowElement()).not.toBeNull();
     expect(arrowElement()?.style.transform).toBe('rotate(0deg)');
+    expect(disc?.textContent).not.toContain('1.1 km');
+    expect(countText('1.1 km')).toBe(1);
   });
 
   it('points up for a north Stop when facing north and left when facing east', () => {
@@ -547,6 +619,8 @@ describe('Puzzle compass arrow', () => {
 
     dispatchHeading(90);
     expect(arrowElement()?.style.transform).toBe('rotate(270deg)');
+    expect(pointerAnnouncement()).toBe('1.1 km');
+    expect(countText('1.1 km')).toBe(1);
   });
 
   it('handles the 359°/0° boundary', () => {
@@ -590,6 +664,7 @@ describe('Puzzle compass arrow', () => {
     expect(screenText()).toContain('0 m');
     expect(arrowElement()).toBeNull();
     expect(onImHere).not.toHaveBeenCalled();
+    expect(screenText()).not.toContain("You're here!");
   });
 
   it('falls back to No compass on a sensor event without a heading, then recovers', () => {
@@ -603,9 +678,64 @@ describe('Puzzle compass arrow', () => {
     expect(arrowElement()).toBeNull();
     expect(alertElement()).toBeNull();
     expect(screenText()).toContain('1.1 km');
+    expect(screenText()).not.toContain('Weak signal.');
+    expect(screenText()).not.toContain('On hold');
 
     dispatchHeading(0);
     expect(arrowElement()).not.toBeNull();
+  });
+
+  it('keeps a valid arrow dimmed during Refresh location without showing a stale distance', () => {
+    renderPuzzle(stopAt(0.01, 0));
+    feedWatch(positionAt(0, 0));
+    dispatchHeading(0);
+
+    click('Refresh location');
+
+    expect(screenText()).toContain('Updating…');
+    expect(screenText()).not.toContain('1.1 km');
+    expect(arrowElement()?.classList.contains('opacity-30')).toBe(true);
+
+    dispatchHeading(90);
+    expect(arrowElement()?.style.transform).toBe('rotate(270deg)');
+    expect(screenText()).not.toContain('1.1 km');
+
+    feedWatch(positionAt(0, 0.01));
+    expect(arrowElement()?.style.transform).toBe('rotate(225deg)');
+    expect(arrowElement()?.classList.contains('opacity-30')).toBe(false);
+    expect(screenText()).not.toContain('Updating…');
+  });
+
+  it('does not create a stale arrow from a heading that arrives during Refresh location', () => {
+    renderPuzzle(stopAt(0.01, 0));
+    feedWatch(positionAt(0, 0));
+
+    click('Refresh location');
+    dispatchHeading(90);
+
+    expect(arrowElement()).toBeNull();
+    expect(screenText()).toContain('Updating…');
+    expect(screenText()).not.toContain('1.1 km');
+
+    dispatchHeading(0);
+    expect(arrowElement()).toBeNull();
+    feedWatch(positionAt(0, 0));
+    expect(arrowElement()).not.toBeNull();
+  });
+
+  it('does not let compass data alone create a distance or arrow without GPS', () => {
+    renderPuzzle(stopAt(0.01, 0));
+    dispatchHeading(0);
+    failWatch(2);
+
+    expect(screenText()).toContain('On hold');
+    expect(screenText()).toContain("Your location isn't coming through right now.");
+    expect(arrowElement()).toBeNull();
+    expect(countText('On hold')).toBe(1);
+    expect(screenText()).not.toContain('1.1 km');
+    expect(container?.querySelector('[aria-label="One box less"]')).not.toBeNull();
+    expect(screenText()).toContain('Refresh location');
+    expect(screenText()).toContain('Having trouble');
   });
 
   it('listens only while visible and cleans up on hide, resume and unmount', () => {
@@ -624,6 +754,8 @@ describe('Puzzle compass arrow', () => {
     setVisibility('visible');
     expect(arrowElement()).toBeNull();
     dispatchHeading(0);
+    expect(arrowElement()).toBeNull();
+    feedWatch(positionAt(0, 0));
     expect(arrowElement()).not.toBeNull();
 
     unmount();
