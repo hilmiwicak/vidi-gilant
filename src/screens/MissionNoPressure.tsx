@@ -28,7 +28,7 @@ export function MissionNoPressure({ counter, onNext }: MissionNoPressureProps) {
           <p className="w-full font-body text-[20px] font-medium leading-[1.35] text-ink">
             The counter is only for you. It never changes the Hunt.
           </p>
-          <p className="w-full font-hand text-[44px] font-bold leading-none text-accent">Ready for Puzzle 1?</p>
+          <p className="w-full font-hand text-[44px] font-bold leading-none text-accent">Ready?</p>
         </div>
         <ButtonPrimary
           icon="arrow_forward"
