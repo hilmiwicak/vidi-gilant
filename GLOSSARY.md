@@ -1,11 +1,11 @@
 # Vidi
 
-A birthday scavenger hunt played on her phone. She travels to places that are significant to the couple, solves a short puzzle at each one, and ends at a planned dinner.
+A birthday scavenger hunt played on her phone. She starts with a planned dinner, then travels to places that are significant to the couple and receives a short Puzzle at each one.
 
 ## Language
 
 **Hunt**:
-The whole birthday experience, from the Welcome to the dinner.
+The whole birthday experience, from the Welcome through dinner to Cold Moo and the Final Boxes Total.
 _Avoid_: Game, quest, tour, route, treasure hunt
 
 **Welcome**:
@@ -17,7 +17,7 @@ One tap-to-advance frame inside a screen, shown on its own before the next one. 
 _Avoid_: Step, beat, slide, page
 
 **Stop**:
-A significant place she must physically reach. The Hunt has one fixed sequence of Stops, ending with the dinner.
+A significant place she must physically reach. The Hunt has one fixed sequence: dinner, Lot 17, then Cold Moo.
 _Avoid_: Checkpoint, location, waypoint, station
 
 **Puzzle**:
@@ -43,11 +43,11 @@ The arrow and distance-to-target display shown while she heads to a Stop, in the
 _Avoid_: Compass, radar, tracker
 
 **Arrival**:
-The moment the Hunt accepts that she has reached a Stop. It happens automatically when she is close enough, or through a Fallback.
+The moment the Hunt accepts that she has reached a Stop. It happens automatically when she is close enough, through the Stop's Code, or through Admin mode. Arrival always waits for Continue before the Reveal.
 _Avoid_: Check-in, unlock, completion
 
 **Fallback**:
-Any way to reach Arrival when automatic detection fails. Fallbacks are tried in a fixed order: Photo check, Outline photo, Code, then Admin mode.
+The user-facing recovery route when automatic detection fails. Code entry is the only Fallback; Admin mode is the separate operational override.
 _Avoid_: Backup, override, bypass
 
 **Photo check**:
@@ -59,7 +59,7 @@ A Fallback where she photographs a distinctive shape at the Stop (e.g. a rooflin
 _Avoid_: Silhouette, sketch
 
 **Code**:
-A short secret tied to one Stop. He tells it to her if every other Fallback fails.
+A short secret tied to one Stop. He tells it to her if automatic Arrival fails.
 _Avoid_: Coupon, referral code, PIN, password
 
 **Master code**:

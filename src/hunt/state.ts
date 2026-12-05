@@ -12,27 +12,23 @@ type LastStopStage = (typeof lastStopStages)[number];
 export type Screen =
   | { kind: 'welcome'; stage: WelcomeStage }
   | { kind: 'mission'; stage: MissionStage }
+  | { kind: 'headingToDinner' }
   | { kind: 'puzzle'; stop: number }
   | { kind: 'arrival'; stop: number }
   | { kind: 'reveal'; stop: number }
-  | { kind: 'headedToLast' }
   | { kind: 'lastStop'; stage: LastStopStage }
   | { kind: 'final' };
 
-/**
- * Each Stop gets Puzzle, Arrival and Reveal. The last Stop also gets its three
- * Last-Stop congratulation Stages after its Reveal, before the ending screen.
- */
+/** Dinner comes first; Cold Moo's Reveal leads into the three closing Stages. */
 export function screens(stops: readonly Stop[]): Screen[] {
   const list: Screen[] = welcomeStages.map((stage): Screen => ({ kind: 'welcome', stage }));
   list.push(...missionStages.map((stage): Screen => ({ kind: 'mission', stage })));
+  if (stops.length > 0) list.push({ kind: 'headingToDinner' });
 
-  const last = stops.length - 1;
-  for (let i = 0; i <= last; i += 1) {
-    if (i === last && last > 0) list.push({ kind: 'headedToLast' });
+  for (let i = 0; i < stops.length; i += 1) {
     list.push({ kind: 'puzzle', stop: i }, { kind: 'arrival', stop: i }, { kind: 'reveal', stop: i });
   }
-  if (last >= 0) {
+  if (stops.length > 0) {
     list.push(...lastStopStages.map((stage): Screen => ({ kind: 'lastStop', stage })));
   }
   list.push({ kind: 'final' });
@@ -47,12 +43,13 @@ export type HuntState = {
 };
 
 export type HuntAction =
-  /** Next, Start, See Puzzle 1, See the last Puzzle, Continue: every tap-to-advance frame. */
   | { type: 'advance' }
-  /** The temporary manual Arrival route. */
-  | { type: 'imHere' }
-  /** Automatic evidence is accepted only for the Puzzle's current Stop. */
   | { type: 'automaticArrival'; stopId: string }
+  | { type: 'codeArrival'; stopId: string }
+  | { type: 'completeStop'; stopId: string }
+  | { type: 'jumpToStop'; stopId: string }
+  | { type: 'reset' }
+  | { type: 'setBoxes'; count: number }
   | { type: 'boxes'; delta: 1 | -1 };
 
 export function initialHuntState(): HuntState {
@@ -60,6 +57,12 @@ export function initialHuntState(): HuntState {
 }
 
 export function reduce(state: HuntState, action: HuntAction, stops: readonly Stop[]): HuntState {
+  if (action.type === 'reset') return initialHuntState();
+  if (action.type === 'setBoxes') {
+    if (!Number.isFinite(action.count)) return state;
+    const boxes = Math.max(0, Math.floor(action.count));
+    return boxes === state.boxes ? state : { ...state, boxes };
+  }
   if (action.type === 'boxes') {
     const boxes = Math.max(0, state.boxes + action.delta);
     return boxes === state.boxes ? state : { ...state, boxes };
@@ -69,11 +72,17 @@ export function reduce(state: HuntState, action: HuntAction, stops: readonly Sto
   const current = list[state.at];
   if (!current) return state;
 
-  if (action.type === 'advance' && current.kind === 'puzzle') return state;
-  if (action.type === 'imHere' && current.kind !== 'puzzle') return state;
-  if (action.type === 'automaticArrival') {
-    if (current.kind !== 'puzzle' || stops[current.stop]?.id !== action.stopId) return state;
+  if (action.type === 'jumpToStop') {
+    const at = list.findIndex((screen) => screen.kind === 'puzzle' && stops[screen.stop]?.id === action.stopId);
+    return at < 0 || at === state.at ? state : { ...state, at };
   }
+
+  if (action.type === 'automaticArrival' || action.type === 'codeArrival' || action.type === 'completeStop') {
+    if (current.kind !== 'puzzle' || stops[current.stop]?.id !== action.stopId) return state;
+    return { ...state, at: state.at + 1 };
+  }
+
+  if (action.type === 'advance' && current.kind === 'puzzle') return state;
 
   const next = Math.min(state.at + 1, list.length - 1);
   return next === state.at ? state : { ...state, at: next };

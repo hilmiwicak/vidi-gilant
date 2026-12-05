@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlowerRedGold } from '../components/Art';
 import { ButtonOutline } from '../components/ButtonOutline';
 import { ButtonPrimary } from '../components/ButtonPrimary';
+import { CodeModal, type CodeResult } from '../components/CodeModal';
 import { Icon } from '../components/Icon';
 import { PermissionAlert } from '../components/PermissionAlert';
 import { Ornament, OrnamentBox, Screen } from '../components/Screen';
-import { TextLink } from '../components/TextLink';
+
 import type { CounterProps } from '../components/Screen';
 
 import { createArrivalStreak } from '../hunt/arrival';
@@ -18,6 +19,7 @@ import {
   type PermissionMessage,
   type PermissionOutcome,
 } from '../hunt/permissions';
+import type { LocationReading } from '../hunt/location';
 import type { Stop } from '../hunt/types';
 import { useCompassHeading, useScreenAngle } from '../hunt/useCompassHeading';
 import { useLiveLocation } from '../hunt/useLiveLocation';
@@ -25,8 +27,8 @@ import { useLiveLocation } from '../hunt/useLiveLocation';
 type PuzzleProps = {
   stop: Stop;
   counter: CounterProps;
-  /** Temporary Phase 3 route to Arrival; Phase 5 replaces it with the Fallback ladder. */
-  onImHere: () => void;
+  onSubmitCode: (code: string) => CodeResult;
+  onLocationReading: (stopId: string, reading: LocationReading | null) => void;
   onAutomaticArrival: (stopId: string) => void;
 };
 
@@ -36,8 +38,9 @@ type PuzzleProps = {
  * phone allows. With a heading it shows the approved arrow layout; without one
  * it keeps the approved "No compass" layout.
  */
-export function Puzzle({ stop, counter, onImHere, onAutomaticArrival }: PuzzleProps) {
+export function Puzzle({ stop, counter, onSubmitCode, onLocationReading, onAutomaticArrival }: PuzzleProps) {
   const [clueOpen, setClueOpen] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false);
   const location = useLiveLocation(stop.id);
   const arrivalStreak = useRef(createArrivalStreak());
   const compass = useCompassHeading(stop.id);
@@ -57,6 +60,10 @@ export function Puzzle({ stop, counter, onImHere, onAutomaticArrival }: PuzzlePr
   const alertOpen = useRef(false);
   const permissionAttempt = useRef(false);
   const missingPermissions = useRef<PermissionKind[]>([]);
+
+  useEffect(() => {
+    onLocationReading(stop.id, location.reading);
+  }, [location.reading, onLocationReading, stop.id]);
 
   useEffect(() => {
     const streak = arrivalStreak.current;
@@ -146,6 +153,7 @@ export function Puzzle({ stop, counter, onImHere, onAutomaticArrival }: PuzzlePr
       overlay={
         <>
           {clueOpen ? <Clue clue={stop.puzzle.clue} onClose={() => setClueOpen(false)} /> : null}
+          {codeOpen ? <CodeModal onSubmitCode={onSubmitCode} onClose={() => setCodeOpen(false)} /> : null}
           {permissionAlert ? (
             <PermissionAlert
               message={permissionAlert}
@@ -194,7 +202,7 @@ export function Puzzle({ stop, counter, onImHere, onAutomaticArrival }: PuzzlePr
           }}
         />
         <ButtonOutline icon="refresh" label="Refresh location" className="w-full" onClick={location.refresh} />
-        <TextLink label="Having trouble" sub="at the location?" onClick={onImHere} />
+        <ButtonOutline icon="key" label="Need a Code?" className="w-full" onClick={() => setCodeOpen(true)} />
       </div>
     </Screen>
   );

@@ -8,6 +8,7 @@ import { LOCATION_TIMEOUT_MS } from '../hunt/location';
 import { storageKey, storageVersion } from '../hunt/persistence';
 import { screens } from '../hunt/state';
 import type { Stop } from '../hunt/types';
+import type { CodeResult } from '../components/CodeModal';
 import { Puzzle } from './Puzzle';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -192,14 +193,26 @@ function pointerAnnouncement(): string {
   return container?.querySelector('[role="status"]')?.textContent ?? '';
 }
 
-function puzzleElement(stop: Stop, onImHere: () => void, onAutomaticArrival: (stopId: string) => void) {
-  return <Puzzle stop={stop} counter={counter} onImHere={onImHere} onAutomaticArrival={onAutomaticArrival} />;
+function puzzleElement(
+  stop: Stop,
+  onSubmitCode: (code: string) => CodeResult,
+  onAutomaticArrival: (stopId: string) => void,
+) {
+  return (
+    <Puzzle
+      stop={stop}
+      counter={counter}
+      onSubmitCode={onSubmitCode}
+      onLocationReading={() => {}}
+      onAutomaticArrival={onAutomaticArrival}
+    />
+  );
 }
 
-function renderPuzzle(stop = stopAt(0, 0), onImHere = vi.fn(), strict = false, onAutomaticArrival = vi.fn()) {
-  const element = puzzleElement(stop, onImHere, onAutomaticArrival);
+function renderPuzzle(stop = stopAt(0, 0), onSubmitCode = vi.fn(), strict = false, onAutomaticArrival = vi.fn()) {
+  const element = puzzleElement(stop, onSubmitCode, onAutomaticArrival);
   mount(strict ? <StrictMode>{element}</StrictMode> : element);
-  return onImHere;
+  return onSubmitCode;
 }
 
 beforeEach(() => {
@@ -577,19 +590,20 @@ describe('Puzzle live distance', () => {
     expect(screenText()).toContain('1.1 km');
   });
 
-  it('keeps Clue, Refresh location, Having trouble, the Boxes counter and no Stop details', () => {
-    const onImHere = renderPuzzle(stopAt(0, 0));
+  it('keeps Clue, Refresh location, Code entry, the Boxes counter and no Stop details', () => {
+    const onSubmitCode = renderPuzzle(stopAt(0, 0));
 
     expect(screenText()).toContain('Need a Clue?');
     expect(screenText()).toContain('Refresh location');
-    expect(screenText()).toContain('Having trouble');
-    expect(screenText()).toContain('at the location?');
+    expect(screenText()).toContain('Need a Code?');
     expect(container?.querySelector('[aria-label="One box less"]')).not.toBeNull();
     expect(screenText()).not.toContain('Secret Place');
     expect(screenText().toLowerCase()).not.toContain('maps');
 
-    click('Having trouble');
-    expect(onImHere).toHaveBeenCalledTimes(1);
+    click('Need a Code?');
+    expect(screenText()).toContain('Got a Code?');
+    expect(onSubmitCode).not.toHaveBeenCalled();
+    click('Cancel');
 
     click('Need a Clue?');
     expect(screenText()).toContain('Near the corner.');
@@ -698,15 +712,16 @@ describe('Puzzle automatic Arrival', () => {
     expect(onAutomaticArrival).toHaveBeenCalledWith('stop-b');
   });
 
-  it('keeps the temporary manual Arrival route available', () => {
-    const onImHere = vi.fn();
+  it('opens Code entry without triggering automatic Arrival', () => {
+    const onSubmitCode = vi.fn();
     const onAutomaticArrival = vi.fn();
-    renderPuzzle(stopAt(0, 0), onImHere, false, onAutomaticArrival);
+    renderPuzzle(stopAt(0, 0), onSubmitCode, false, onAutomaticArrival);
     feedWatch(positionAt(0, 0, 5, 1));
 
-    click('Having trouble');
+    click('Need a Code?');
 
-    expect(onImHere).toHaveBeenCalledTimes(1);
+    expect(screenText()).toContain('Got a Code?');
+    expect(onSubmitCode).not.toHaveBeenCalled();
     expect(onAutomaticArrival).not.toHaveBeenCalled();
   });
 
@@ -888,7 +903,7 @@ describe('Puzzle compass arrow', () => {
     expect(screenText()).not.toContain('1.1 km');
     expect(container?.querySelector('[aria-label="One box less"]')).not.toBeNull();
     expect(screenText()).toContain('Refresh location');
-    expect(screenText()).toContain('Having trouble');
+    expect(screenText()).toContain('Need a Code?');
   });
 
   it('listens only while visible and cleans up on hide, resume and unmount', () => {

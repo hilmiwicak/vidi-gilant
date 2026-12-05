@@ -2,6 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { BoxesCounter } from './BoxesCounter';
 import { Icon } from './Icon';
 
+export const ADMIN_GESTURE_EVENT = 'vidi:admin-gesture';
+
 export type CounterProps = {
   boxes: number;
   onSubtract: () => void;
@@ -59,6 +61,28 @@ export function OrnamentBox({
   );
 }
 
+function AdminTapZone({ hasCounter }: { hasCounter: boolean }) {
+  const taps = useRef<number[]>([]);
+
+  return (
+    <button
+      type="button"
+      aria-hidden="true"
+      tabIndex={-1}
+      className={`absolute left-1/2 h-14 w-[124px] -translate-x-1/2 opacity-0 ${
+        hasCounter ? 'top-[calc(env(safe-area-inset-top,0px)+12px)]' : 'top-[calc(env(safe-area-inset-top,0px)+62px)]'
+      }`}
+      onClick={() => {
+        const now = Date.now();
+        taps.current = [...taps.current.filter((at) => now - at <= 3000), now];
+        if (taps.current.length < 5) return;
+        taps.current = [];
+        window.dispatchEvent(new Event(ADMIN_GESTURE_EVENT));
+      }}
+    />
+  );
+}
+
 /**
  * One approved screen frame, laid out in the space the phone actually gives us:
  * the 390 px column fills the dynamic viewport height, so a short screen never
@@ -70,8 +94,7 @@ export function OrnamentBox({
  * are layered (`-z-10`); the content stays in normal flow. The content area
  * can scroll when a screen is genuinely taller than the phone (the Clue card,
  * a long letter); every screen resets to the top when it mounts, so a tap
- * never lands the next screen mid-scroll. Tap zones are wired up in the Admin
- * mode phase.
+ * never lands the next screen mid-scroll.
  */
 export function Screen({
   ornaments,
@@ -117,12 +140,7 @@ export function Screen({
         ) : null}
         {floating}
         {overlay}
-        <div
-          aria-hidden="true"
-          className={`absolute left-1/2 h-14 w-[124px] -translate-x-1/2 ${
-            counter ? 'top-[calc(env(safe-area-inset-top,0px)+12px)]' : 'top-[calc(env(safe-area-inset-top,0px)+62px)]'
-          }`}
-        />
+        <AdminTapZone hasCounter={Boolean(counter)} />
       </div>
     </div>
   );

@@ -47,5 +47,5 @@ export const supagetti = stop('supagetti', {
   code: 'PLACEHOLDER-SUPAGETTI',
 });
 
-/** The fixed Hunt order. The last Stop is the dinner. */
-export const stops: readonly Stop[] = [lot17, coldMoo, supagetti];
+/** The fixed dinner-first Hunt order. Cold Moo is the final Stop. */
+export const stops: readonly Stop[] = [supagetti, lot17, coldMoo];

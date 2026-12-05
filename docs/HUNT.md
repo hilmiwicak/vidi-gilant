@@ -4,7 +4,7 @@ Read [GLOSSARY.md](../GLOSSARY.md) first. This file covers rules the glossary le
 
 ## Flow
 
-Welcome, then for each Stop: Puzzle and Pointer while travelling, Arrival, Reveal. Before the final Stop's Puzzle, a "you're heading to the last Stop" screen. The last Stop is the dinner; its name stays hidden until Arrival. The dinner has a final Reveal and an ending screen, and no Puzzle after it.
+Welcome, Mission, then "Kita dinner dulu ya baru muter-muter". The fixed order is dinner (Supagetti), Lot 17, then Cold Moo. Every Stop shows Puzzle and Pointer, Arrival, then Reveal. After Cold Moo's Reveal, the three Last-Stop congratulation Stages lead to the Final Boxes Total. There is no Puzzle after Cold Moo.
 
 Each Stop owns the Puzzle that leads to it. The Welcome shows Puzzle 1, Stop 1's Reveal is followed by Puzzle 2, and so on.
 
@@ -16,7 +16,7 @@ Both permissions are required. The Hunt does not advance past the Welcome while 
 
 ## Puzzle screen (top to bottom)
 
-Boxes counter pill (floating), Puzzle text, "Need a Clue?" button, arrow, distance, "Refresh location", "Having trouble" link with the italic sub-line "at the location?".
+Boxes counter pill (floating), Puzzle text, "Need a Clue?" button, arrow, distance, "Refresh location", and the prominent "Need a Code?" action.
 
 - Puzzles are never graded: no answer field, no wrong answers, no skip button, no solved state.
 - The Clue button is always available. The Clue text shows only when she presses it, as an overlay above every other element (a card over a dimmed screen). Tapping outside the card or its close button dismisses it.
@@ -42,14 +42,9 @@ Automatic when she is within the Stop's radius (default 50 m, optional per-Stop 
 
 On Arrival, by any route (automatic or a Fallback), she sees a short congratulation for finding the Stop. It waits for her tap, then she goes to the Reveal. It is not always a checkmark. The Arrival frame shows a gold disc with a check (the base design), a title ("You found it!", draft), the Stop's name in handwriting (the name is revealed here, and for the dinner it is the first time she sees it), and a "Continue" button. The last Stop gets a longer, more celebratory version (the last-Stop congratulation). Its final Puzzle uses the same layout as every other Puzzle.
 
-## Fallback ladder
+## Code recovery
 
-"Having trouble" (with the italic "at the location?") is always available, though on a long Puzzle it may sit below the fold. Steps unlock in order; the Pointer stays on.
-
-1. **Photo check.** She photographs the place. The AI compares it with the Stop's single reference photo. A `match` or `unsure` verdict gives Arrival. A `no_match` shows a gentle message ("Hmm, I'm not sure that's it. Try another angle?"). After 2 `no_match` results, step 2 appears. If the model call fails or is rate limited, go straight to step 2. Details in [WORKER.md](./WORKER.md). Photo check is mandatory for every Stop.
-2. **Outline photo.** The outline of a distinctive shape (roofline, window) is shown on screen. She then opens the native camera and photographs it. Accepted without verification. (A live in-app camera overlay is a later upgrade.)
-3. **Code.** A per-Stop Code he tells her. Checked in the browser.
-4. **Admin mode** on her phone, as the last resort.
+"Need a Code?" is always available on the Puzzle. The Code modal accepts only the current Stop's Code and advances to that Stop's Arrival, never directly to its Reveal. A wrong Code leaves the Hunt unchanged and shows a gentle error. The Master code opens Admin mode without advancing. There is no Photo check, Outline photo, or visible Fallback ladder.
 
 ## Reveal
 
@@ -59,9 +54,9 @@ Each Reveal frame has a handwritten heading (draft), one card, and "Continue". T
 
 ## Stops
 
-- The Hunt uses the fixed sequence of Stops defined in [STOP.md](./STOP.md). The last Stop is the dinner.
+- The Hunt uses the fixed sequence in [STOP.md](./STOP.md): Supagetti dinner, Lot 17, then Cold Moo.
 - Each Stop must work at the hour she reaches it: reachable and safe, something lit or recognisable for the reference photo, and it does not need to be open.
-- Keep the Hunt to about 2.5 to 3 hours before dinner.
+- Keep the post-dinner Hunt to about 2.5 to 3 hours.
 
 ## Mission and Boxes counter
 
@@ -73,7 +68,7 @@ On-device only, no remote control. Opened by 5 taps within 3 seconds on a fixed 
 
 ## Persistence
 
-After every change, save to `localStorage`: current Stop and phase, Fallback ladder step, and Boxes count. A reload returns her to exactly where she was. Home Screen and Safari storage are separate on iOS, so start the Hunt after installing to the Home Screen. Permissions are not saved as progress: the Welcome gate stops anything past it being saved, and a restored Puzzle re-checks known denials. The saved value and the `localStorage` key share one version (i.e. `vidi.hunt.v4.3`). When the saved shape changes, both change with it: a value from another version is discarded, never migrated.
+After every change, save to `localStorage`: current screen and Boxes count. A reload returns her to exactly where she was. Home Screen and Safari storage are separate on iOS, so start the Hunt after installing to the Home Screen. Permissions are not saved as progress: the Welcome gate stops anything past it being saved, and a restored Puzzle re-checks known denials. The saved value and the `localStorage` key share one version (i.e. `vidi.hunt.v4.3`). When the saved shape changes, both change with it: a value from another version is discarded, never migrated.
 
 ## Privacy
 

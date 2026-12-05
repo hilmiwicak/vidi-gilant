@@ -3,9 +3,9 @@ import { reveals } from './reveals';
 import { coldMoo, lot17, stops, supagetti } from './stops';
 
 describe('Hunt Stops', () => {
-  it('keeps the fixed Hunt order and ends at the dinner', () => {
-    expect(stops).toEqual([lot17, coldMoo, supagetti]);
-    expect(stops.at(-1)).toBe(supagetti);
+  it('keeps the fixed dinner-first Hunt order and ends at Cold Moo', () => {
+    expect(stops).toEqual([supagetti, lot17, coldMoo]);
+    expect(stops.at(-1)).toBe(coldMoo);
   });
 
   it('has unique Stop ids', () => {

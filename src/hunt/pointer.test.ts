@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatDistance } from './format';
-import { reduce } from './state';
+import { reduce, screens } from './state';
 import type { LocationSnapshot } from './location';
 import { stops } from './data/stops';
 import { pointerView, type PointerCompass } from './pointer';
@@ -120,7 +120,7 @@ describe('pointerView', () => {
     expect(view.distanceText).toBe('22 m');
     expect(view).not.toHaveProperty('arrived');
 
-    const at = 5;
+    const at = screens(stops).findIndex((screen) => screen.kind === 'puzzle');
     expect(stops).not.toHaveLength(0);
     const state = { at, boxes: 4 };
     expect(reduce(state, { type: 'advance' }, stops)).toBe(state);

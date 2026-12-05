@@ -2,7 +2,7 @@ import { initialHuntState, screens, type HuntState } from './state';
 import type { Stop } from './types';
 
 /** One key, one version. A stale value is discarded, not migrated. */
-export const storageVersion = 4.3;
+export const storageVersion = 5.0;
 export const storageKey = `vidi.hunt.v${storageVersion}`;
 
 type Stored = HuntState & { version: typeof storageVersion };

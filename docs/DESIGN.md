@@ -84,7 +84,7 @@ Every screen and every Stage gets an invisible 124x56 px frame named "Admin tap 
 
 ## Puzzle screen order
 
-Top to bottom: Boxes counter pill (floating), Puzzle text, "Need a Clue?" button, Pointer arrow, distance, "Refresh location", "Having trouble" link with the italic sub-line "at the location?". The Boxes counter is always visible, here and on every screen and Stage from the Mission onward. The screen can scroll, so the link may sit below the fold. No Maps link or place names ever. The dinner name stays hidden until Arrival. The Pointer shows "Updating..." in place of the distance while refreshing, and the arrow dims. A weak-signal note appears when accuracy is poor. Distances over 1 km show in km. The "Inspiration" frame has a reference layout.
+Top to bottom: Boxes counter pill (floating), Puzzle text, "Need a Clue?" button, Pointer arrow, distance, "Refresh location", and the prominent "Need a Code?" action. The Boxes counter is always visible, here and on every screen and Stage from the Mission onward. The screen can scroll, so the link may sit below the fold. No Maps link or place names ever. The dinner name stays hidden until Arrival. The Pointer shows "Updating..." in place of the distance while refreshing, and the arrow dims. A weak-signal note appears when accuracy is poor. Distances over 1 km show in km. The "Inspiration" frame has a reference layout.
 
 The Puzzle screen is drawn once, for Stop 1, with a frame per variant, named "Puzzle - <variant>": Puzzle, Clue, Location Updating, Weak signal, No location, No compass, Over 1 km, Arrival range. Every other Stop reuses the layout and changes only its Puzzle and Clue text (see STOP.md). Do not draw a frame per Stop.
 
@@ -98,7 +98,7 @@ The frames are "Arrival", "Reveal - Text", "Reveal - Video", "Reveal - Voice" an
 - **Reveal:** a handwritten heading (draft), then one card, then "Continue". Text uses an outlined `surface` card. Video and Song use an `ink` card. Voice uses an outlined `surface` card. Video, Voice and Song show a 112 px gold play disc with an `ink` play icon and a label ("Tap to play the video", "Tap to play the voice message", "Tap to play the song"). The Song card also shows a title placeholder.
 - Ornaments sit in different places on every frame and clear of the card, text and button.
 
-"Need a Clue?" shows the easier hint as an overlay above every element. "Having trouble" opens the Fallback ladder.
+"Need a Clue?" shows the easier hint as an overlay above every element. "Need a Code?" opens the Code modal, the only user-facing recovery path.
 
 ## Pencil tooling notes
 

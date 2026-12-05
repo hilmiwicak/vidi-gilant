@@ -4,6 +4,7 @@ type ButtonPrimaryProps = {
   label: string;
   icon?: string;
   onClick?: () => void;
+  type?: 'button' | 'submit';
   disabled?: boolean;
   /** The component is 60 px tall; the screens use 64 px. */
   height?: number;
@@ -16,6 +17,7 @@ export function ButtonPrimary({
   label,
   icon,
   onClick,
+  type = 'button',
   disabled = false,
   height = 60,
   className = '',
@@ -23,7 +25,7 @@ export function ButtonPrimary({
 }: ButtonPrimaryProps) {
   return (
     <button
-      type="button"
+      type={type}
       onClick={onClick}
       disabled={disabled}
       style={{ height }}
