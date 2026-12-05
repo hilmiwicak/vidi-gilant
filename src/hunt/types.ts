@@ -14,5 +14,4 @@ export type Stop = {
   code: string;
 };
 
-export type Reveal =
-  { type: 'text'; body: string } | { type: 'voice' | 'video'; src: string } | { type: 'song'; spotifyUri: string };
+export type Reveal = { type: 'song'; spotifyUri: string };

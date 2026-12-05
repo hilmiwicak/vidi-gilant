@@ -25,7 +25,7 @@ A short, gentle question asking where a Stop is. Each Stop owns the Puzzle that 
 _Avoid_: Riddle, quiz, task
 
 **Reveal**:
-The piece of content she receives at a Stop: a voice message, video, song, or text message. Formats vary from Stop to Stop. It never blocks progress: she can open it at any time after Arrival, including while travelling to the next Stop.
+The Spotify song she receives after Lot 17's Arrival. It is the Hunt's only Reveal. Continue never depends on playback, and the other Stops do not have Reveals.
 _Avoid_: Reward, content, unlock
 
 **Clue**:

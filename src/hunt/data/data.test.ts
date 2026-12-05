@@ -34,7 +34,9 @@ describe('Hunt Stops', () => {
     }
   });
 
-  it('has a Reveal for every Stop', () => {
-    for (const s of stops) expect(reveals[s.id]).toBeDefined();
+  it('has the Spotify Reveal only for Lot 17', () => {
+    expect(reveals[lot17.id]).toEqual({ type: 'song', spotifyUri: expect.stringContaining('spotify:track:') });
+    expect(reveals[saltAndSizzle.id]).toBeUndefined();
+    expect(reveals[winglok.id]).toBeUndefined();
   });
 });

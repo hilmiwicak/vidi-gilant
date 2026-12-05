@@ -17,9 +17,6 @@ import { MissionNoPressure } from './screens/MissionNoPressure';
 import { MissionYourMission } from './screens/MissionYourMission';
 import { Puzzle } from './screens/Puzzle';
 import { RevealSong } from './screens/RevealSong';
-import { RevealText } from './screens/RevealText';
-import { RevealVideo } from './screens/RevealVideo';
-import { RevealVoice } from './screens/RevealVoice';
 import { WelcomeGreeting } from './screens/WelcomeGreeting';
 import { WelcomeIntroduction } from './screens/WelcomeIntroduction';
 
@@ -86,20 +83,7 @@ export default function App() {
     content = <Arrival stop={stops[screen.stop]} counter={counter} onContinue={advance} />;
   } else if (screen.kind === 'reveal') {
     const reveal = reveals[stops[screen.stop].id];
-    switch (reveal.type) {
-      case 'text':
-        content = <RevealText body={reveal.body} counter={counter} onContinue={advance} />;
-        break;
-      case 'video':
-        content = <RevealVideo counter={counter} onContinue={advance} />;
-        break;
-      case 'voice':
-        content = <RevealVoice counter={counter} onContinue={advance} />;
-        break;
-      case 'song':
-        content = <RevealSong spotifyUri={reveal.spotifyUri} counter={counter} onContinue={advance} />;
-        break;
-    }
+    content = <RevealSong spotifyUri={reveal.spotifyUri} counter={counter} onContinue={advance} />;
   } else if (screen.kind === 'lastStop') {
     if (screen.stage === 'you-made-it') {
       content = <LastStopYouMadeIt stop={stops[stops.length - 1]} counter={counter} onContinue={advance} />;

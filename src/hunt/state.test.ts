@@ -35,13 +35,11 @@ describe('screens', () => {
       { kind: 'headingToDinner' },
       { kind: 'puzzle', stop: 0 },
       { kind: 'arrival', stop: 0 },
-      { kind: 'reveal', stop: 0 },
       { kind: 'puzzle', stop: 1 },
       { kind: 'arrival', stop: 1 },
       { kind: 'reveal', stop: 1 },
       { kind: 'puzzle', stop: 2 },
       { kind: 'arrival', stop: 2 },
-      { kind: 'reveal', stop: 2 },
       { kind: 'lastStop', stage: 'you-made-it' },
       { kind: 'lastStop', stage: 'before-we-eat' },
       { kind: 'lastStop', stage: 'once-again' },
@@ -68,16 +66,16 @@ describe('Arrival and progression', () => {
     expect(reduce(puzzle, { type: 'codeArrival', stopId: stops[1].id }, stops)).toBe(puzzle);
   });
 
-  it('walks Winglok Reveal through all congratulation Stages to Final', () => {
-    const reveal = playTo('reveal', {
-      at: screens(stops).findIndex((s) => s.kind === 'reveal' && s.stop === 2),
+  it('walks Winglok Arrival through all congratulation Stages to Final', () => {
+    const arrival = playTo('arrival', {
+      at: screens(stops).findIndex((s) => s.kind === 'arrival' && s.stop === 2),
       boxes: 3,
     });
-    const stageOne = reduce(reveal, advance, stops);
+    const stageOne = reduce(arrival, advance, stops);
     const stageTwo = reduce(stageOne, advance, stops);
     const stageThree = reduce(stageTwo, advance, stops);
     const final = reduce(stageThree, advance, stops);
-    expect(kindAt(stageOne)).toBe('lastStop');
+    expect(screens(stops)[stageOne.at]).toEqual({ kind: 'lastStop', stage: 'you-made-it' });
     expect(screens(stops)[stageTwo.at]).toEqual({ kind: 'lastStop', stage: 'before-we-eat' });
     expect(screens(stops)[stageThree.at]).toEqual({ kind: 'lastStop', stage: 'once-again' });
     expect(kindAt(final)).toBe('final');

@@ -8,7 +8,7 @@ type RevealSongProps = {
   onContinue: () => void;
 };
 
-/** Winglok's Spotify Reveal. Continue never depends on playback or network access. */
+/** Lot 17's Spotify Reveal. Continue never depends on playback or network access. */
 export function RevealSong({ spotifyUri, counter, onContinue }: RevealSongProps) {
   const trackId = spotifyUri.split(':').at(-1) ?? '';
 

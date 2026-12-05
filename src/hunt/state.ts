@@ -19,14 +19,15 @@ export type Screen =
   | { kind: 'lastStop'; stage: LastStopStage }
   | { kind: 'final' };
 
-/** Dinner comes first; Winglok's Reveal leads into the three closing Stages. */
+/** Dinner comes first. Only Lot 17 has a Reveal; Winglok leads into the closing Stages. */
 export function screens(stops: readonly Stop[]): Screen[] {
   const list: Screen[] = welcomeStages.map((stage): Screen => ({ kind: 'welcome', stage }));
   list.push(...missionStages.map((stage): Screen => ({ kind: 'mission', stage })));
   if (stops.length > 0) list.push({ kind: 'headingToDinner' });
 
   for (let i = 0; i < stops.length; i += 1) {
-    list.push({ kind: 'puzzle', stop: i }, { kind: 'arrival', stop: i }, { kind: 'reveal', stop: i });
+    list.push({ kind: 'puzzle', stop: i }, { kind: 'arrival', stop: i });
+    if (stops[i].id === 'lot-17') list.push({ kind: 'reveal', stop: i });
   }
   if (stops.length > 0) {
     list.push(...lastStopStages.map((stage): Screen => ({ kind: 'lastStop', stage })));

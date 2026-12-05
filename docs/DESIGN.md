@@ -92,10 +92,10 @@ The Clue is a white card with an `ink` outline over a scrim (`ink` at 65%). It s
 
 ### Arrival and Reveal frames
 
-The frames are "Arrival", "Reveal - Text", "Reveal - Video", "Reveal - Voice" and "Reveal - Song", each 390x844 with the usual Stage structure (Status Bar, Content, "Continue" Button Primary, Admin tap zone last).
+Every Stop uses the "Arrival" frame. Only Lot 17 then uses "Reveal - Song", with the usual Stage structure and "Continue" Button Primary.
 
 - **Arrival:** a gold disc with a check, a display-type title ("You found it!", draft), the Stop name in handwriting, then "Continue". The disc content may change per Stop and need not always be a check.
-- **Reveal:** a handwritten heading (draft), then one card, then "Continue". Text uses an outlined `surface` card. Video and Song use an `ink` card. Voice uses an outlined `surface` card. Video, Voice and Song show a 112 px gold play disc with an `ink` play icon and a label ("Tap to play the video", "Tap to play the voice message", "Tap to play the song"). The Song card also shows a title placeholder.
+- **Reveal:** a handwritten heading, the Spotify embed for Timur, then "Continue". There are no text, voice, or video Reveals.
 - Ornaments sit in different places on every frame and clear of the card, text and button.
 
 "Need a Clue?" shows the easier hint as an overlay above every element. "Need a Code?" opens the Code modal, the only user-facing recovery path.

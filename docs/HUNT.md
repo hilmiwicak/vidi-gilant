@@ -4,9 +4,9 @@ Read [GLOSSARY.md](../GLOSSARY.md) first. This file covers rules the glossary le
 
 ## Flow
 
-Welcome, Mission, then "Kita dinner dulu ya baru muter-muter". The fixed order is dinner (Salt & Sizzle), Lot 17, then Winglok. Every Stop shows Puzzle and Pointer, Arrival, then Reveal. After Winglok's Reveal, the three Last-Stop congratulation Stages lead to the Final Boxes Total. There is no Puzzle after Winglok.
+Welcome, Mission, then "Kita dinner dulu ya baru muter-muter". The fixed order is dinner (Salt & Sizzle), Lot 17, then Winglok. Every Stop shows Puzzle and Pointer, then Arrival. Only Lot 17's Arrival leads to a Reveal, the Spotify song. Dinner Arrival leads directly to Lot 17's Puzzle; Winglok Arrival leads directly to the three Last-Stop congratulation Stages and then the Final Boxes Total. There is no Puzzle after Winglok.
 
-Each Stop owns the Puzzle that leads to it. The Welcome shows Puzzle 1, Stop 1's Reveal is followed by Puzzle 2, and so on.
+Each Stop owns the Puzzle that leads to it. The Welcome shows Puzzle 1, each Arrival leads to the next Puzzle except for Lot 17's Reveal and Winglok's closing Stages.
 
 ## Welcome
 
@@ -20,7 +20,7 @@ Boxes counter pill (floating), Puzzle text, "Need a Clue?" button, arrow, distan
 
 - Puzzles are never graded: no answer field, no wrong answers, no skip button, no solved state.
 - The Clue button is always available. The Clue text shows only when she presses it, as an overlay above every other element (a card over a dimmed screen). Tapping outside the card or its close button dismisses it.
-- The screen fits one iPhone viewport, with the gold disc taking the leftover height. If a long Puzzle ever overflows, the content area scrolls and "Having trouble" may sit below the fold. Every screen opens at the top; a tap never carries the previous screen's scroll position.
+- The screen fits one iPhone viewport, with the gold disc taking the leftover height. If a long Puzzle ever overflows, the content area scrolls and the Code action may sit below the fold. Every screen opens at the top; a tap never carries the previous screen's scroll position.
 - If she is still stuck, he gives other clues himself, or the Code.
 
 ## Pointer
@@ -29,7 +29,7 @@ Boxes counter pill (floating), Puzzle text, "Need a Clue?" button, arrow, distan
 - Choose the display unit using the unrounded distance. Below 1,000 m, show the nearest whole metre, with halfway values rounding upward (437.5 m → "438 m"). At or above 1,000 m, show kilometres rounded to exactly one decimal place, with halfway values rounding upward and trailing zeros kept (1,000 m → "1.0 km", 1,050 m → "1.1 km"). An unrounded distance of 999.6 m therefore displays as "1000 m". Draft supporting copy over 1 km: "still a way to go".
 - Below 50 m, keep showing the numeric distance until Arrival is confirmed; proximity alone must not display "You're here!". Display rounding never changes the unrounded distance used by the Arrival rule.
 - Weak or inaccurate reading (accuracy worse than 100 m): the disc and last good distance stay, with the note "Weak signal. This distance may be off." (draft).
-- No location at all: the disc stays with a location icon, the distance reads "On hold", and a note says "Your location isn't coming through right now." (draft). "Refresh location" and "Having trouble" stay available.
+- No location at all: the disc stays with a location icon, the distance reads "On hold", and a note says "Your location isn't coming through right now." (draft). "Refresh location" and "Need a Code?" stay available.
 - No Maps link and no place names, ever.
 - Arrow only when there is both a usable bearing and a north-referenced heading. The bearing is calculated from the last usable GPS position to the Stop, never from GPS direction of travel. The heading comes from iOS `webkitCompassHeading` (or an explicitly absolute orientation), adjusted for the visible screen's portrait/landscape rotation. With both, the arrow sits inside the disc and the distance is shown below it; without a heading the distance moves inside the disc and the arrow is gone (the "No compass" layout). Heading updates are watched only while the Puzzle is visible, cleaned up on hide, Stop change and unmount, and never stored.
 - If the position coincides with the Stop, show the distance without inventing a direction.
@@ -40,7 +40,7 @@ Boxes counter pill (floating), Puzzle text, "Need a Clue?" button, arrow, distan
 
 Automatic when she is within the Stop's radius (default 50 m, optional per-Stop override) and reported accuracy is at most 50 m, on two consecutive distinct readings. Any new non-qualifying reading clears the streak, including one with accuracy worse than 100 m; that weak reading still leaves the Pointer's last good distance in place. Refresh location, visibility resume, a Stop change and Puzzle unmount also reset the streak.
 
-On Arrival, by any route (automatic or a Fallback), she sees a short congratulation for finding the Stop. It waits for her tap, then she goes to the Reveal. It is not always a checkmark. The Arrival frame shows a gold disc with a check (the base design), a title ("You found it!", draft), the Stop's name in handwriting (the name is revealed here, and for the dinner it is the first time she sees it), and a "Continue" button. The last Stop gets a longer, more celebratory version (the last-Stop congratulation). Its final Puzzle uses the same layout as every other Puzzle.
+On Arrival, by any route (automatic or a Fallback), she sees a short congratulation for finding the Stop. It waits for her tap. Continue opens the Spotify Reveal for Lot 17, the next Puzzle for dinner, or the closing Stages for Winglok. It is not always a checkmark. The Arrival frame shows a gold disc with a check (the base design), a title ("You found it!", draft), the Stop's name in handwriting (the name is revealed here, and for the dinner it is the first time she sees it), and a "Continue" button. The last Stop gets a longer, more celebratory version (the last-Stop congratulation). Its final Puzzle uses the same layout as every other Puzzle.
 
 ## Code recovery
 
@@ -48,9 +48,7 @@ On Arrival, by any route (automatic or a Fallback), she sees a short congratulat
 
 ## Reveal
 
-Voice message, video, song (Spotify embed), or text. The play button is large and clearly labelled ("Tap to play the video"), because iOS blocks autoplay. "Continue" is always available, even if she never presses play. She may watch it later while travelling.
-
-Each Reveal frame has a handwritten heading (draft), one card, and "Continue". Text shows the message in an outlined card. Video, Voice and Song show a large gold play disc with a label ("Tap to play the video", "Tap to play the voice message", "Tap to play the song"); Song also shows a title line (a placeholder in the design, since the Spotify embed was not drawn).
+Lot 17 has the Hunt's only Reveal: the Spotify embed for Timur. The heading is "Something for you" and "Continue" is always available, even if she never presses play or Spotify cannot load. Dinner and Winglok do not have Reveals.
 
 ## Stops
 
@@ -60,7 +58,7 @@ Each Reveal frame has a handwritten heading (draft), one card, and "Continue". T
 
 ## Mission and Boxes counter
 
-She hands out 10 to 20 prepared food boxes. The counter has +1 and -1, no target, no verification, and never gates progress. The Mission intro teaches it; after that, the counter pill floats at the top of every screen and Stage — Puzzle, Arrival, Reveal, the Fallback ladder, the heading and last-Stop Stages, and the ending — so she can add or subtract a box wherever she is. The ending screen also shows the total.
+She hands out 10 to 20 prepared food boxes. The counter has +1 and -1, no target, no verification, and never gates progress. The Mission intro teaches it; after that, the counter pill floats at the top of every screen and Stage — Puzzle, Arrival, Reveal, the heading and last-Stop Stages, and the ending — so she can add or subtract a box wherever she is. The ending screen also shows the total.
 
 ## Admin mode
 
@@ -76,7 +74,7 @@ Her location is computed on her phone and never sent anywhere. Her photos live o
 
 ## Data shape
 
-One `stops` array in fixed Hunt order, plus the Reveals associated with those Stops.
+One `stops` array in fixed Hunt order, plus the single Reveal associated with Lot 17.
 
 ```ts
 type Stop = {
@@ -91,10 +89,7 @@ type Stop = {
   code: string;
 };
 
-type Reveal =
-  | { type: "text"; body: string }
-  | { type: "voice" | "video"; src: string }
-  | { type: "song"; spotifyUri: string };
+type Reveal = { type: "song"; spotifyUri: string };
 ```
 
 ## Look
@@ -103,4 +98,4 @@ Warm and playful, one high-contrast theme (readable in sun glare and at night), 
 
 ## Media
 
-Static files up to 25 MiB each; use R2 if a file is bigger. Compress voice and video. Preload Reveals on Wi-Fi before leaving. Cache failures on video are acceptable.
+The only Reveal is a Spotify embed, so it needs network access. Continue remains available if the embed cannot load.
