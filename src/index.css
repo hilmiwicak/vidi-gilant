@@ -127,7 +127,7 @@
   transform-origin: center;
   animation:
     ornament-arrive 500ms cubic-bezier(0.18, 0.85, 0.3, 1.2) both,
-    ornament-spin 16s 700ms linear infinite;
+    ornament-spin 11s 700ms linear infinite;
 }
 
 .motion-flower {
@@ -135,6 +135,19 @@
   animation:
     flower-enter 760ms cubic-bezier(0.16, 0.85, 0.25, 1.1) both,
     flower-sway 9s 1100ms ease-in-out infinite;
+}
+
+.motion-screen .welcome-flower {
+  animation: welcome-flower-rise 1450ms 100ms cubic-bezier(0.16, 0.8, 0.22, 1) both;
+}
+
+.motion-screen .welcome-title {
+  animation: welcome-text-rise 1350ms 300ms cubic-bezier(0.16, 0.8, 0.22, 1) both;
+}
+
+.motion-screen .welcome-name {
+  transform-origin: center;
+  animation: welcome-text-rise 1500ms 500ms cubic-bezier(0.16, 0.8, 0.22, 1) both;
 }
 
 .boxes-button {
@@ -215,6 +228,28 @@
   from {
     opacity: 0;
     transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes welcome-flower-rise {
+  from {
+    opacity: 0;
+    transform: translateY(110px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes welcome-text-rise {
+  from {
+    opacity: 0;
+    transform: translateY(64px);
   }
   to {
     opacity: 1;
@@ -399,6 +434,9 @@
   .motion-screen h1,
   .motion-screen .font-hand,
   .motion-screen p:not(.sr-only):not(.font-hand),
+  .motion-screen .welcome-flower,
+  .motion-screen .welcome-title,
+  .motion-screen .welcome-name,
   .motion-stagger,
   .motion-control,
   .motion-pointer,

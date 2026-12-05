@@ -18,14 +18,14 @@ export function WelcomeGreeting({ onNext }: { onNext: () => void }) {
     >
       <div className="flex flex-1 flex-col justify-between px-5 pb-7">
         <div className="flex flex-1 flex-col items-center justify-center gap-4">
-          <div className="motion-stagger flex w-full justify-center">
+          <div className="welcome-flower flex w-full justify-center">
             <FlowerSprigRedGold />
           </div>
           <div className="flex w-full flex-col items-center">
-            <h1 className="w-full text-center font-display text-[44px] font-extrabold leading-[1.05] text-ink">
+            <h1 className="welcome-title w-full text-center font-display text-[44px] font-extrabold leading-[1.05] text-ink">
               Happy birthday,
             </h1>
-            <p className="w-full text-center font-hand text-[52px] font-bold leading-none text-accent">
+            <p className="welcome-name w-full text-center font-hand text-[52px] font-bold leading-none text-accent">
               Vidiana Tryartha Ramadhani
             </p>
           </div>
