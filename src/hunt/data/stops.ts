@@ -1,7 +1,7 @@
 import type { Stop } from '../types';
 
 // Dinner and Winglok coordinates were supplied by the owner. Confirm all three with Capture here.
-// Lot 17 coordinates and all photos, outlines, and per-Stop Codes remain placeholders.
+// Lot 17 coordinates and all reference photos and outlines remain placeholders.
 function stop(id: string, fields: Omit<Stop, 'id' | 'referencePhoto' | 'outlineImage'>): Stop {
   return {
     id,
@@ -20,7 +20,7 @@ export const lot17 = stop('lot-17', {
     phrase: 'sightseeing?',
     clue: 'Banyak orang minum dan nongkrong dgn bagasi mobilnya dibuka di sini',
   },
-  code: 'PLACEHOLDER-LOT-17',
+  code: 'LOT-17-VIDI',
 });
 
 export const winglok = stop('winglok', {
@@ -32,7 +32,7 @@ export const winglok = stop('winglok', {
     phrase: 'kalo udah malem dan udah arah bintaro',
     clue: 'haka dimsum enak',
   },
-  code: 'PLACEHOLDER-WINGLOK',
+  code: 'WINGLOK-VIDI',
 });
 
 export const saltAndSizzle = stop('salt-sizzle', {
@@ -44,7 +44,7 @@ export const saltAndSizzle = stop('salt-sizzle', {
     phrase: 'to book?',
     clue: 'Harusnya kamu udh tau sih wkwk',
   },
-  code: 'PLACEHOLDER-DINNER',
+  code: 'SALT-N-SIZZLE-VIDI',
 });
 
 /** The fixed dinner-first Hunt order. Winglok is the final Stop. */
