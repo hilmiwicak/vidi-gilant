@@ -68,7 +68,7 @@ Screens are plain frames. The flower SVGs have colors baked into their paths, so
 
 ## Stages
 
-A Stage is one tap-to-advance frame inside a screen. Welcome, Mission intro, the last-Stop screen and the final screen are sequences of Stages, one frame per Stage. The Puzzle screen is one stacked screen. Animation and transitions are deferred to phase 9 (Polish).
+A Stage is one tap-to-advance frame inside a screen. Welcome, Mission intro, the last-Stop screen and the final screen are sequences of Stages, one frame per Stage. The Puzzle screen is one stacked screen. Phase 9 uses short CSS entrances, gentle disc and handwriting motion, restrained ornament sway, and a reduced-motion path that disables decorative animation.
 
 ## Admin mode tap zone
 

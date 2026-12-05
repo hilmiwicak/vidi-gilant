@@ -18,11 +18,14 @@ export function RevealCard({ tone, label, title }: RevealCardProps) {
 
   return (
     <div
-      className={`flex h-[300px] w-full flex-col items-center justify-center rounded-control p-5 ${
+      className={`motion-card flex h-[300px] w-full flex-col items-center justify-center rounded-control p-5 ${
         title ? 'gap-4' : 'gap-5'
       } ${dark ? 'bg-ink' : 'bg-surface ring-2 ring-ink ring-inset'}`}
     >
-      <div aria-hidden="true" className="flex h-24 w-24 items-center justify-center rounded-full bg-gold text-ink">
+      <div
+        aria-hidden="true"
+        className="motion-disc flex h-24 w-24 items-center justify-center rounded-full bg-gold text-ink"
+      >
         <Icon name="play_arrow" size={62} weight={700} />
       </div>
       <p

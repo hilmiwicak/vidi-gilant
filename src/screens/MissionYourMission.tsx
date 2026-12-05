@@ -22,7 +22,7 @@ export function MissionYourMission({ onNext }: { onNext: () => void }) {
             <h1 className="w-full font-display text-[44px] font-extrabold leading-[1.05] text-ink">Your Mission</h1>
             <p className="w-full font-hand text-[40px] font-bold leading-none text-accent">10 boxes in the car</p>
           </div>
-          <div className="relative w-full overflow-hidden rounded-control">
+          <div className="motion-card relative w-full overflow-hidden rounded-control">
             <img src="/mission/nasi-box.jpg" alt="" className="h-[220px] w-full object-cover" />
             <div className="absolute bottom-3 right-3 flex h-14 w-14 items-center justify-center rounded-full bg-gold text-ink">
               <Icon name="takeout_dining" size={30} />

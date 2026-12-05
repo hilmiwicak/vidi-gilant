@@ -33,7 +33,7 @@ export function LastStopYouMadeIt({
         <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-4">
           <div className="relative flex h-[236px] w-[236px] items-center justify-center">
             <div aria-hidden="true" className="absolute inset-0 rounded-full border-4 border-gold" />
-            <div className="flex h-[186px] w-[186px] items-center justify-center rounded-full bg-gold text-ink">
+            <div className="motion-disc flex h-[186px] w-[186px] items-center justify-center rounded-full bg-gold text-ink">
               <Icon name="check" size={120} weight={700} />
             </div>
           </div>

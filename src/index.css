@@ -73,3 +73,233 @@
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
+
+/* Motion marks emotional changes, never delays a control or changes its layout. */
+.motion-screen {
+  height: 100dvh;
+  animation: screen-enter 320ms ease-out both;
+}
+
+.motion-screen h1 {
+  animation: title-enter 380ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.motion-screen .font-hand {
+  transform-origin: left center;
+  animation: hand-enter 460ms 50ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.motion-stagger {
+  animation: content-enter 360ms ease-out both;
+}
+
+.motion-delay-1 {
+  animation-delay: 60ms;
+}
+
+.motion-delay-2 {
+  animation-delay: 110ms;
+}
+
+.motion-control {
+  animation: control-enter 260ms ease-out both;
+}
+
+.motion-pointer {
+  animation: pointer-enter 400ms 70ms ease-out both;
+}
+
+.motion-disc {
+  animation: disc-enter 500ms cubic-bezier(0.18, 0.85, 0.3, 1.2) both;
+}
+
+.motion-card {
+  animation: card-enter 420ms 70ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.motion-ornament {
+  animation:
+    ornament-arrive 480ms ease-out both,
+    ornament-sway 7s 800ms ease-in-out infinite;
+}
+
+.motion-scrim {
+  animation: scrim-enter 160ms ease-out both;
+}
+
+.motion-modal {
+  animation: modal-enter 240ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.motion-final-disc {
+  animation: final-celebration 720ms cubic-bezier(0.18, 0.8, 0.25, 1.15) both;
+}
+
+.motion-final-number {
+  animation: final-number 520ms 130ms cubic-bezier(0.2, 0.85, 0.3, 1.2) both;
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes title-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hand-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) rotate(-1.5deg) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+
+@keyframes content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes control-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pointer-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes disc-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.78) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ornament-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ornament-sway {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-2px) rotate(1.5deg);
+  }
+}
+
+@keyframes scrim-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes final-celebration {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) rotate(-5deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.045) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes final-number {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-screen,
+  .motion-screen h1,
+  .motion-screen .font-hand,
+  .motion-stagger,
+  .motion-control,
+  .motion-pointer,
+  .motion-disc,
+  .motion-card,
+  .motion-ornament,
+  .motion-scrim,
+  .motion-modal,
+  .motion-final-disc,
+  .motion-final-number {
+    animation: none !important;
+  }
+}

@@ -24,10 +24,10 @@ export function Final({ counter }: { counter: CounterProps }) {
           </p>
           <div className="flex min-h-0 w-full flex-1 items-center justify-center">
             <div
-              className="flex aspect-square h-full max-h-[200px] items-center justify-center rounded-full bg-gold text-ink"
+              className="motion-final-disc flex aspect-square h-full max-h-[200px] items-center justify-center rounded-full bg-gold text-ink"
               style={{ containerType: 'inline-size' }}
             >
-              <span className="font-display text-[52cqw] font-extrabold leading-none">{boxes}</span>
+              <span className="motion-final-number font-display text-[52cqw] font-extrabold leading-none">{boxes}</span>
             </div>
           </div>
           <p className="w-full text-center font-display text-[38px] font-extrabold leading-[1.05] text-ink">
@@ -36,7 +36,7 @@ export function Final({ counter }: { counter: CounterProps }) {
           <p className="w-full text-center font-hand text-[28px] font-bold leading-none text-accent">
             ke orang-orang yang beruntung ketemu kamu hari ini
           </p>
-          <div className="w-full rounded-control bg-surface p-4 ring-2 ring-ink ring-inset">
+          <div className="motion-card w-full rounded-control bg-surface p-4 ring-2 ring-ink ring-inset">
             <p className="w-full font-body text-[16px] leading-[1.25] text-ink">
               semoga orang-orang yang kamu berikan nasi kotak dilancarkan terus rezekinya dan dimudahkan segala
               urusannya.

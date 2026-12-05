@@ -34,7 +34,7 @@ export function Ornament({
   return (
     <div
       aria-hidden="true"
-      className={`absolute ${tone === 'gold' ? 'text-gold' : 'text-accent'}`}
+      className={`motion-ornament absolute ${tone === 'gold' ? 'text-gold' : 'text-accent'}`}
       style={{ left: x, ...(bottom !== undefined ? { bottom } : { top: y ?? 0 }) }}
     >
       <Icon name={icon} size={size} rotate={rotate} flipX={flipX} />
@@ -55,7 +55,10 @@ export function OrnamentBox({
   children: ReactNode;
 }) {
   return (
-    <div className="absolute" style={{ left: x, ...(bottom !== undefined ? { bottom } : { top: y ?? 0 }) }}>
+    <div
+      className="motion-ornament absolute"
+      style={{ left: x, ...(bottom !== undefined ? { bottom } : { top: y ?? 0 }) }}
+    >
       {children}
     </div>
   );

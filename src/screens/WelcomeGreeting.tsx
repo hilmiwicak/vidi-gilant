@@ -18,7 +18,7 @@ export function WelcomeGreeting({ onNext }: { onNext: () => void }) {
     >
       <div className="flex flex-1 flex-col justify-between px-5 pb-7">
         <div className="flex flex-1 flex-col items-center justify-center gap-4">
-          <div className="flex w-full justify-center">
+          <div className="motion-stagger flex w-full justify-center">
             <FlowerSprigRedGold />
           </div>
           <div className="flex w-full flex-col items-center">

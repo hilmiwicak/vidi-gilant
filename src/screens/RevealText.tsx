@@ -22,7 +22,7 @@ export function RevealText({ body, counter, onContinue }: RevealTextProps) {
       <div className="flex flex-1 flex-col justify-between px-5 pb-4">
         <div className="flex flex-1 flex-col justify-center gap-4">
           <h1 className="w-full font-hand text-[54px] font-bold leading-none text-accent">Something for you</h1>
-          <div className="w-full rounded-control bg-surface p-6 ring-2 ring-ink ring-inset">
+          <div className="motion-card w-full rounded-control bg-surface p-6 ring-2 ring-ink ring-inset">
             <p className="w-full font-body text-[22px] font-semibold leading-[1.3] text-ink">{body}</p>
           </div>
         </div>

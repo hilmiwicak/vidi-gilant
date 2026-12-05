@@ -22,7 +22,7 @@ export function LastStopOnceAgain({ counter, onContinue }: { counter: CounterPro
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 pb-3">
           <div className="flex min-h-0 w-full flex-1 items-center justify-center">
             <div
-              className="flex aspect-square h-full max-h-[200px] items-center justify-center rounded-full bg-gold text-ink"
+              className="motion-disc flex aspect-square h-full max-h-[200px] items-center justify-center rounded-full bg-gold text-ink"
               style={{ containerType: 'inline-size' }}
             >
               <Icon name="cake" size="56cqw" weight={700} />

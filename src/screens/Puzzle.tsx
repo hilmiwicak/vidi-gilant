@@ -174,7 +174,7 @@ export function Puzzle({ stop, counter, onSubmitCode, onLocationReading, onAutom
       }
     >
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 px-5 pb-1">
-        <div className="flex flex-col">
+        <div className="motion-stagger flex flex-col">
           <h1 className={`w-full font-display ${leadSize} font-extrabold leading-[1.05] text-ink`}>
             {stop.puzzle.lead}
           </h1>
@@ -187,7 +187,7 @@ export function Puzzle({ stop, counter, onSubmitCode, onLocationReading, onAutom
           label="Need a Clue?"
           height={56}
           labelClassName="text-[20px]"
-          className="w-full"
+          className="motion-control motion-delay-1 w-full"
           onClick={() => setClueOpen(true)}
         />
         <Pointer
@@ -201,8 +201,18 @@ export function Puzzle({ stop, counter, onSubmitCode, onLocationReading, onAutom
             });
           }}
         />
-        <ButtonOutline icon="refresh" label="Refresh location" className="w-full" onClick={location.refresh} />
-        <ButtonOutline icon="key" label="Need a Code?" className="w-full" onClick={() => setCodeOpen(true)} />
+        <ButtonOutline
+          icon="refresh"
+          label="Refresh location"
+          className="motion-control motion-delay-2 w-full"
+          onClick={location.refresh}
+        />
+        <ButtonOutline
+          icon="key"
+          label="Need a Code?"
+          className="motion-control motion-delay-2 w-full"
+          onClick={() => setCodeOpen(true)}
+        />
       </div>
     </Screen>
   );
@@ -237,14 +247,14 @@ function Pointer({
           : "On hold. Your location isn't coming through right now.";
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-1">
+    <div className="motion-pointer flex min-h-0 w-full flex-1 flex-col items-center gap-1">
       {/* Heading changes rotate an aria-hidden icon, never this live region. */}
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {announcement}
       </p>
       <div className="flex min-h-[80px] w-full flex-1 items-center justify-center">
         <div
-          className="relative flex aspect-square h-full max-h-[236px] items-center justify-center rounded-full bg-gold text-ink"
+          className="motion-disc relative flex aspect-square h-full max-h-[236px] items-center justify-center rounded-full bg-gold text-ink"
           style={{ containerType: 'inline-size' }}
         >
           {hasArrow ? (

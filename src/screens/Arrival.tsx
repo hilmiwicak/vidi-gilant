@@ -30,7 +30,7 @@ export function Arrival({ stop, counter, onContinue }: ArrivalProps) {
     >
       <div className="flex flex-1 flex-col justify-between px-5 pb-4">
         <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-4">
-          <div className="flex h-[200px] w-[200px] items-center justify-center rounded-full bg-gold text-ink">
+          <div className="motion-disc flex h-[200px] w-[200px] items-center justify-center rounded-full bg-gold text-ink">
             <Icon name="check" size={128} weight={700} />
           </div>
           <h1 className="w-full text-center font-display text-[48px] font-extrabold leading-[1.05] text-ink">

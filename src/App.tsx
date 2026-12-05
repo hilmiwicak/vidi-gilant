@@ -119,7 +119,9 @@ export default function App() {
 
   return (
     <>
-      {content}
+      <div key={state.at} className="motion-screen">
+        {content}
+      </div>
       {adminView === 'pin' ? (
         <PinModal
           onClose={() => setAdminView('closed')}

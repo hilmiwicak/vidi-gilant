@@ -27,7 +27,7 @@ export function LastStopBeforeWeEat({ counter, onContinue }: { counter: CounterP
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 px-5 pb-4">
         <h1 className="w-full shrink-0 font-hand text-[48px] font-bold leading-none text-accent">before we eat...</h1>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-control bg-surface p-5 ring-2 ring-ink ring-inset">
+        <div className="motion-card flex min-h-0 flex-1 flex-col overflow-y-auto rounded-control bg-surface p-5 ring-2 ring-ink ring-inset">
           <p className="w-full whitespace-pre-line font-body text-[18px] leading-[1.3] text-ink">{wording}</p>
         </div>
         <ButtonPrimary
