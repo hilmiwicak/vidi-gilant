@@ -1,19 +1,30 @@
 import { ButtonPrimary } from '../components/ButtonPrimary';
-import { RevealCard } from '../components/RevealCard';
 import { Screen } from '../components/Screen';
 import type { CounterProps } from '../components/Screen';
 
-/**
- * Reveal - Song, the approved "Reveal - Song" frame. The heading and card fill
- * a short phone screen, so this frame carries no ornaments.
- */
-export function RevealSong({ counter, onContinue }: { counter: CounterProps; onContinue: () => void }) {
+type RevealSongProps = {
+  spotifyUri: string;
+  counter: CounterProps;
+  onContinue: () => void;
+};
+
+/** Cold Moo's Spotify Reveal. Continue never depends on playback or network access. */
+export function RevealSong({ spotifyUri, counter, onContinue }: RevealSongProps) {
+  const trackId = spotifyUri.split(':').at(-1) ?? '';
+
   return (
     <Screen counter={counter}>
-      <div className="flex flex-1 flex-col justify-between px-5 pb-4">
+      <div className="flex flex-1 flex-col justify-between gap-4 px-5 pb-4">
         <div className="flex flex-1 flex-col justify-center gap-4">
           <h1 className="w-full font-hand text-[54px] font-bold leading-none text-accent">Something for you</h1>
-          <RevealCard tone="ink" label="Tap to play the song" title="Song title (placeholder)" />
+          <iframe
+            title="Timur on Spotify"
+            src={`https://open.spotify.com/embed/track/${encodeURIComponent(trackId)}?utm_source=generator&theme=0`}
+            className="motion-card h-[352px] w-full rounded-control"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            allowFullScreen
+            loading="lazy"
+          />
         </div>
         <ButtonPrimary
           icon="arrow_forward"

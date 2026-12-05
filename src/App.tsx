@@ -97,7 +97,7 @@ export default function App() {
         content = <RevealVoice counter={counter} onContinue={advance} />;
         break;
       case 'song':
-        content = <RevealSong counter={counter} onContinue={advance} />;
+        content = <RevealSong spotifyUri={reveal.spotifyUri} counter={counter} onContinue={advance} />;
         break;
     }
   } else if (screen.kind === 'lastStop') {
