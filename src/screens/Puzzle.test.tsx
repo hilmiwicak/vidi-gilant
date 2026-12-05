@@ -192,8 +192,12 @@ function pointerAnnouncement(): string {
   return container?.querySelector('[role="status"]')?.textContent ?? '';
 }
 
-function renderPuzzle(stop = stopAt(0, 0), onImHere = vi.fn(), strict = false) {
-  const element = <Puzzle stop={stop} counter={counter} onImHere={onImHere} />;
+function puzzleElement(stop: Stop, onImHere: () => void, onAutomaticArrival: (stopId: string) => void) {
+  return <Puzzle stop={stop} counter={counter} onImHere={onImHere} onAutomaticArrival={onAutomaticArrival} />;
+}
+
+function renderPuzzle(stop = stopAt(0, 0), onImHere = vi.fn(), strict = false, onAutomaticArrival = vi.fn()) {
+  const element = puzzleElement(stop, onImHere, onAutomaticArrival);
   mount(strict ? <StrictMode>{element}</StrictMode> : element);
   return onImHere;
 }
@@ -253,7 +257,7 @@ describe('Puzzle live distance', () => {
     expect(screenText()).not.toContain('still a way to go');
   });
 
-  it('keeps the numeric distance below 50 m and never arrives automatically', () => {
+  it('keeps the numeric distance below 50 m after only one reading', () => {
     const onImHere = renderPuzzle(stopAt(0, 0));
 
     feedWatch(positionAt(0, 0));
@@ -559,7 +563,7 @@ describe('Puzzle live distance', () => {
     expect(screenText()).toContain('56 m');
 
     const oldWatch = geo.activeWatch;
-    rerender(<Puzzle stop={stopB} counter={counter} onImHere={vi.fn()} />);
+    rerender(puzzleElement(stopB, vi.fn(), vi.fn()));
 
     expect(screenText()).toContain('Updating…');
     expect(screenText()).not.toContain('56 m');
@@ -589,6 +593,155 @@ describe('Puzzle live distance', () => {
 
     click('Need a Clue?');
     expect(screenText()).toContain('Near the corner.');
+  });
+});
+
+describe('Puzzle automatic Arrival', () => {
+  it('requires two distinct qualifying readings and triggers exactly once', () => {
+    const stop = stopAt(0, 0);
+    const onImHere = vi.fn();
+    const onAutomaticArrival = vi.fn();
+    renderPuzzle(stop, onImHere, false, onAutomaticArrival);
+
+    feedWatch(positionAt(0, 0, 50, 1_000));
+    rerender(puzzleElement(stop, onImHere, onAutomaticArrival));
+    dispatchHeading(0);
+    expect(onAutomaticArrival).not.toHaveBeenCalled();
+
+    feedWatch(positionAt(0, 0, 50, 1_000));
+    expect(onAutomaticArrival).not.toHaveBeenCalled();
+
+    feedWatch(positionAt(0, 0, 50, 1_001));
+    expect(onAutomaticArrival).toHaveBeenCalledTimes(1);
+    expect(onAutomaticArrival).toHaveBeenCalledWith(stop.id);
+
+    feedWatch(positionAt(0, 0, 50, 1_002));
+    expect(onAutomaticArrival).toHaveBeenCalledTimes(1);
+    expect(onImHere).not.toHaveBeenCalled();
+  });
+
+  it('does not count a one-shot duplicate that returns after a weak watch reading', () => {
+    const onAutomaticArrival = vi.fn();
+    renderPuzzle(stopAt(0, 0), vi.fn(), false, onAutomaticArrival);
+    const original = positionAt(0, 0, 5, 100);
+
+    feedWatch(original);
+    feedWatch(positionAt(0, 0, 150, 100));
+    feedRequest(original);
+    feedWatch(positionAt(0, 0, 5, 101));
+    expect(onAutomaticArrival).not.toHaveBeenCalled();
+
+    feedWatch(positionAt(0, 0, 5, 102));
+    expect(onAutomaticArrival).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not use the Pointer's retained good position after a weak reading", () => {
+    const onAutomaticArrival = vi.fn();
+    renderPuzzle(stopAt(0, 0), vi.fn(), false, onAutomaticArrival);
+
+    feedWatch(positionAt(0, 0, 5, 1));
+    feedWatch(positionAt(0, 0, 150, 2));
+
+    expect(screenText()).toContain('0 m');
+    expect(screenText()).toContain('Weak signal.');
+    expect(onAutomaticArrival).not.toHaveBeenCalled();
+
+    feedWatch(positionAt(0, 0, 5, 3));
+    expect(onAutomaticArrival).not.toHaveBeenCalled();
+    feedWatch(positionAt(0, 0, 5, 4));
+    expect(onAutomaticArrival).toHaveBeenCalledTimes(1);
+  });
+
+  it('resets the qualifying streak on Refresh location', () => {
+    const onAutomaticArrival = vi.fn();
+    renderPuzzle(stopAt(0, 0), vi.fn(), false, onAutomaticArrival);
+
+    feedWatch(positionAt(0, 0, 5, 1));
+    click('Refresh location');
+    feedWatch(positionAt(0, 0, 5, 2));
+    expect(onAutomaticArrival).not.toHaveBeenCalled();
+
+    feedWatch(positionAt(0, 0, 5, 3));
+    expect(onAutomaticArrival).toHaveBeenCalledTimes(1);
+  });
+
+  it('resets the qualifying streak across visibility suspension and resume', () => {
+    const onAutomaticArrival = vi.fn();
+    renderPuzzle(stopAt(0, 0), vi.fn(), false, onAutomaticArrival);
+
+    feedWatch(positionAt(0, 0, 5, 1));
+    setVisibility('hidden');
+    setVisibility('visible');
+    feedWatch(positionAt(0, 0, 5, 2));
+    expect(onAutomaticArrival).not.toHaveBeenCalled();
+
+    feedWatch(positionAt(0, 0, 5, 3));
+    expect(onAutomaticArrival).toHaveBeenCalledTimes(1);
+  });
+
+  it("resets on a Stop change and rejects the old Stop's callbacks", () => {
+    const stopA = stopAt(0, 0, 'stop-a');
+    const stopB = stopAt(0.01, 0, 'stop-b');
+    const onImHere = vi.fn();
+    const onAutomaticArrival = vi.fn();
+    renderPuzzle(stopA, onImHere, false, onAutomaticArrival);
+    feedWatch(positionAt(0, 0, 5, 1));
+
+    const oldWatch = geo.activeWatch;
+    rerender(puzzleElement(stopB, onImHere, onAutomaticArrival));
+    act(() => oldWatch.success(positionAt(0.01, 0, 5, 2)));
+    feedWatch(positionAt(0.01, 0, 5, 3));
+    expect(onAutomaticArrival).not.toHaveBeenCalled();
+
+    feedWatch(positionAt(0.01, 0, 5, 4));
+    expect(onAutomaticArrival).toHaveBeenCalledTimes(1);
+    expect(onAutomaticArrival).toHaveBeenCalledWith('stop-b');
+  });
+
+  it('keeps the temporary manual Arrival route available', () => {
+    const onImHere = vi.fn();
+    const onAutomaticArrival = vi.fn();
+    renderPuzzle(stopAt(0, 0), onImHere, false, onAutomaticArrival);
+    feedWatch(positionAt(0, 0, 5, 1));
+
+    click('Having trouble');
+
+    expect(onImHere).toHaveBeenCalledTimes(1);
+    expect(onAutomaticArrival).not.toHaveBeenCalled();
+  });
+
+  it('restores directly to a Puzzle, then keeps the existing Arrival and persistence behaviour', () => {
+    const firstPuzzle = screens(stops).findIndex((screen) => screen.kind === 'puzzle');
+    window.localStorage.setItem(storageKey, JSON.stringify({ version: storageVersion, at: firstPuzzle, boxes: 4 }));
+
+    try {
+      mount(<App />);
+      feedWatch(positionAt(stops[0].lat, stops[0].lng, 50, 1));
+      expect(screenText()).toContain(stops[0].puzzle.phrase);
+
+      const oldWatch = geo.activeWatch;
+      feedWatch(positionAt(stops[0].lat, stops[0].lng, 50, 2));
+
+      expect(screenText()).toContain('You found it!');
+      expect(screenText()).toContain(stops[0].name.split(',')[0]);
+      expect(screenText()).toContain('Continue');
+      expect(JSON.parse(window.localStorage.getItem(storageKey) ?? '{}')).toMatchObject({
+        at: firstPuzzle + 1,
+        boxes: 4,
+      });
+
+      act(() => oldWatch.success(positionAt(stops[0].lat, stops[0].lng, 50, 3)));
+      expect(screenText()).toContain('You found it!');
+
+      click('Continue');
+      expect(screenText()).not.toContain('You found it!');
+      expect(JSON.parse(window.localStorage.getItem(storageKey) ?? '{}')).toMatchObject({
+        at: firstPuzzle + 2,
+        boxes: 4,
+      });
+    } finally {
+      window.localStorage.clear();
+    }
   });
 });
 
@@ -788,7 +941,7 @@ describe('Puzzle compass arrow', () => {
     dispatchHeading(0);
     expect(arrowElement()).not.toBeNull();
 
-    rerender(<Puzzle stop={stopB} counter={counter} onImHere={vi.fn()} />);
+    rerender(puzzleElement(stopB, vi.fn(), vi.fn()));
 
     expect(arrowElement()).toBeNull();
 

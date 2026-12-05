@@ -12,7 +12,7 @@ const goodReading = { lat: 0, lng: 0, accuracyM: 5 };
 const almostOneKilometre = { lat: stop.lat - 999.6 / 111_195, lng: stop.lng, accuracyM: 5 };
 
 function snapshot(overrides: Partial<LocationSnapshot>): LocationSnapshot {
-  return { status: 'ready', reading: null, permissionDenied: false, ...overrides };
+  return { status: 'ready', reading: null, latestSample: null, permissionDenied: false, ...overrides };
 }
 
 function distanceView(location: Partial<LocationSnapshot> = {}, heading: PointerCompass = noCompass) {

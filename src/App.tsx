@@ -42,7 +42,14 @@ export default function App() {
   }
 
   if (screen.kind === 'puzzle') {
-    return <Puzzle stop={stops[screen.stop]} counter={counter} onImHere={() => dispatch({ type: 'imHere' })} />;
+    return (
+      <Puzzle
+        stop={stops[screen.stop]}
+        counter={counter}
+        onImHere={() => dispatch({ type: 'imHere' })}
+        onAutomaticArrival={(stopId) => dispatch({ type: 'automaticArrival', stopId })}
+      />
+    );
   }
 
   if (screen.kind === 'arrival') {

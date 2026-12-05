@@ -8,6 +8,7 @@ import { Ornament, OrnamentBox, Screen } from '../components/Screen';
 import { TextLink } from '../components/TextLink';
 import type { CounterProps } from '../components/Screen';
 
+import { createArrivalStreak } from '../hunt/arrival';
 import { pointerView, type PointerView } from '../hunt/pointer';
 import {
   checkKnownPermissions,
@@ -26,6 +27,7 @@ type PuzzleProps = {
   counter: CounterProps;
   /** Temporary Phase 3 route to Arrival; Phase 5 replaces it with the Fallback ladder. */
   onImHere: () => void;
+  onAutomaticArrival: (stopId: string) => void;
 };
 
 /**
@@ -34,9 +36,10 @@ type PuzzleProps = {
  * phone allows. With a heading it shows the approved arrow layout; without one
  * it keeps the approved "No compass" layout.
  */
-export function Puzzle({ stop, counter, onImHere }: PuzzleProps) {
+export function Puzzle({ stop, counter, onImHere, onAutomaticArrival }: PuzzleProps) {
   const [clueOpen, setClueOpen] = useState(false);
   const location = useLiveLocation(stop.id);
+  const arrivalStreak = useRef(createArrivalStreak());
   const compass = useCompassHeading(stop.id);
   const screenAngleDeg = useScreenAngle();
   const [lastArrow, setLastArrow] = useState<{ stopId: string; rotationDeg: number } | null>(null);
@@ -54,6 +57,21 @@ export function Puzzle({ stop, counter, onImHere }: PuzzleProps) {
   const alertOpen = useRef(false);
   const permissionAttempt = useRef(false);
   const missingPermissions = useRef<PermissionKind[]>([]);
+
+  useEffect(() => {
+    const streak = arrivalStreak.current;
+    streak.reset();
+    return () => streak.reset();
+  }, [stop.id]);
+
+  useEffect(() => {
+    if (location.status === 'updating') {
+      arrivalStreak.current.reset();
+      return;
+    }
+
+    if (arrivalStreak.current.update(stop, location.latestSample)) onAutomaticArrival(stop.id);
+  }, [location.latestSample, location.status, onAutomaticArrival, stop]);
 
   const openPermissionAlert = useCallback((names: PermissionKind[], retried: boolean) => {
     missingPermissions.current = names;

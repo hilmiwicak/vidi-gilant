@@ -19,12 +19,21 @@ export const LOCATION_OPTIONS: PositionOptions = {
 
 export type LocationReading = LatLng & { accuracyM: number };
 
+/** The latest accepted callback, including a weak or invalid reading. */
+export type LocationSample = {
+  sequence: number;
+  timestamp: number;
+  reading: LocationReading | null;
+};
+
 export type LocationStatus = 'updating' | 'ready' | 'weak' | 'unavailable';
 
 export type LocationSnapshot = {
   status: LocationStatus;
   /** The last reading with usable accuracy. Never replaced by a weak reading. */
   reading: LocationReading | null;
+  /** Raw Arrival evidence; null while acquiring or after a location error. */
+  latestSample: LocationSample | null;
   /**
    * True only when the browser actually reports PERMISSION_DENIED. A timeout,
    * lost GPS signal or poor accuracy never sets this.
@@ -45,7 +54,12 @@ export type LocationTracker = {
   refresh: () => void;
 };
 
-const INITIAL: LocationSnapshot = { status: 'updating', reading: null, permissionDenied: false };
+const INITIAL: LocationSnapshot = {
+  status: 'updating',
+  reading: null,
+  latestSample: null,
+  permissionDenied: false,
+};
 
 function toReading(position: GeolocationPosition): LocationReading | null {
   const { latitude, longitude, accuracy } = position.coords;
@@ -70,6 +84,7 @@ export function createLocationTracker(geolocation: Geolocation | null | undefine
   let snapshot = INITIAL;
   let running = false;
   let generation = 0;
+  let sampleSequence = 0;
   let latestTimestamp = -Infinity;
   let watchId: number | null = null;
   let request: { token: symbol; timer: ReturnType<typeof setTimeout> } | null = null;
@@ -82,7 +97,7 @@ export function createLocationTracker(geolocation: Geolocation | null | undefine
 
   function fail(gen: number, permissionDenied = false) {
     if (gen !== generation || !running) return;
-    emit({ status: 'unavailable', reading: null, permissionDenied });
+    emit({ status: 'unavailable', reading: null, latestSample: null, permissionDenied });
   }
 
   function accept(position: GeolocationPosition, gen: number) {
@@ -90,16 +105,23 @@ export function createLocationTracker(geolocation: Geolocation | null | undefine
 
     if (position.timestamp < latestTimestamp) return;
     const reading = toReading(position);
+    sampleSequence += 1;
+    const latestSample = { sequence: sampleSequence, timestamp: position.timestamp, reading };
     if (!reading) {
-      fail(gen);
+      emit({ status: 'unavailable', reading: null, latestSample, permissionDenied: false });
       return;
     }
 
     latestTimestamp = position.timestamp;
     if (reading.accuracyM <= USABLE_ACCURACY_M) {
-      emit({ status: 'ready', reading, permissionDenied: false });
+      emit({ status: 'ready', reading, latestSample, permissionDenied: false });
     } else {
-      emit({ status: 'weak', reading: snapshot.reading, permissionDenied: snapshot.permissionDenied });
+      emit({
+        status: 'weak',
+        reading: snapshot.reading,
+        latestSample,
+        permissionDenied: snapshot.permissionDenied,
+      });
     }
   }
 
@@ -189,10 +211,15 @@ export function createLocationTracker(geolocation: Geolocation | null | undefine
       running = true;
       generation += 1;
       latestTimestamp = -Infinity;
-      emit({ status: 'updating', reading: snapshot.reading, permissionDenied: snapshot.permissionDenied });
+      emit({
+        status: 'updating',
+        reading: snapshot.reading,
+        latestSample: null,
+        permissionDenied: snapshot.permissionDenied,
+      });
 
       if (!supportsLocation(geolocation)) {
-        emit({ status: 'unavailable', reading: null, permissionDenied: false });
+        emit({ status: 'unavailable', reading: null, latestSample: null, permissionDenied: false });
         return;
       }
 
@@ -206,7 +233,12 @@ export function createLocationTracker(geolocation: Geolocation | null | undefine
       generation += 1;
       clearWatch();
       abandonRequest();
-      emit({ status: 'updating', reading: snapshot.reading, permissionDenied: snapshot.permissionDenied });
+      emit({
+        status: 'updating',
+        reading: snapshot.reading,
+        latestSample: null,
+        permissionDenied: snapshot.permissionDenied,
+      });
     },
 
     stop: () => {
@@ -214,17 +246,22 @@ export function createLocationTracker(geolocation: Geolocation | null | undefine
       generation += 1;
       clearWatch();
       abandonRequest();
-      emit({ status: 'updating', reading: null, permissionDenied: false });
+      emit({ status: 'updating', reading: null, latestSample: null, permissionDenied: false });
     },
 
     refresh: () => {
       if (!running) return;
       generation += 1;
       latestTimestamp = -Infinity;
-      emit({ status: 'updating', reading: snapshot.reading, permissionDenied: snapshot.permissionDenied });
+      emit({
+        status: 'updating',
+        reading: snapshot.reading,
+        latestSample: null,
+        permissionDenied: snapshot.permissionDenied,
+      });
 
       if (!supportsLocation(geolocation)) {
-        emit({ status: 'unavailable', reading: null, permissionDenied: false });
+        emit({ status: 'unavailable', reading: null, latestSample: null, permissionDenied: false });
         return;
       }
 

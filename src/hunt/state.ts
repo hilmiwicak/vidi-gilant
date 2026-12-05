@@ -49,8 +49,10 @@ export type HuntState = {
 export type HuntAction =
   /** Next, Start, See Puzzle 1, See the last Puzzle, Continue: every tap-to-advance frame. */
   | { type: 'advance' }
-  /** The manual Arrival button. Phase 4 adds automatic Arrival beside it. */
+  /** The temporary manual Arrival route. */
   | { type: 'imHere' }
+  /** Automatic evidence is accepted only for the Puzzle's current Stop. */
+  | { type: 'automaticArrival'; stopId: string }
   | { type: 'boxes'; delta: 1 | -1 };
 
 export function initialHuntState(): HuntState {
@@ -67,9 +69,11 @@ export function reduce(state: HuntState, action: HuntAction, stops: readonly Sto
   const current = list[state.at];
   if (!current) return state;
 
-  // Puzzles are never graded; "I'm here" is the only way off this screen.
   if (action.type === 'advance' && current.kind === 'puzzle') return state;
   if (action.type === 'imHere' && current.kind !== 'puzzle') return state;
+  if (action.type === 'automaticArrival') {
+    if (current.kind !== 'puzzle' || stops[current.stop]?.id !== action.stopId) return state;
+  }
 
   const next = Math.min(state.at + 1, list.length - 1);
   return next === state.at ? state : { ...state, at: next };

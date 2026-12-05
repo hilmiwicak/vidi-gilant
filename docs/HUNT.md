@@ -38,7 +38,7 @@ Boxes counter pill (floating), Puzzle text, "Need a Clue?" button, arrow, distan
 
 ## Arrival
 
-Automatic when she is within the Stop's radius (default 50 m, optional per-Stop override) and reported accuracy is at most 50 m, on two consecutive readings. Readings with accuracy worse than 100 m are ignored.
+Automatic when she is within the Stop's radius (default 50 m, optional per-Stop override) and reported accuracy is at most 50 m, on two consecutive distinct readings. Any new non-qualifying reading clears the streak, including one with accuracy worse than 100 m; that weak reading still leaves the Pointer's last good distance in place. Refresh location, visibility resume, a Stop change and Puzzle unmount also reset the streak.
 
 On Arrival, by any route (automatic or a Fallback), she sees a short congratulation for finding the Stop. It waits for her tap, then she goes to the Reveal. It is not always a checkmark. The Arrival frame shows a gold disc with a check (the base design), a title ("You found it!", draft), the Stop's name in handwriting (the name is revealed here, and for the dinner it is the first time she sees it), and a "Continue" button. The last Stop gets a longer, more celebratory version (the last-Stop congratulation). Its final Puzzle uses the same layout as every other Puzzle.
 

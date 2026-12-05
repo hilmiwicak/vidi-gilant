@@ -4,6 +4,7 @@ import { currentStop, initialHuntState, reduce, screens, type HuntAction, type H
 
 const advance: HuntAction = { type: 'advance' };
 const imHere: HuntAction = { type: 'imHere' };
+const automaticArrival: HuntAction = { type: 'automaticArrival', stopId: stops[0].id };
 
 function kindAt(state: HuntState, list = stops) {
   return screens(list)[state.at].kind;
@@ -85,6 +86,41 @@ describe("I'm here", () => {
       const state = playTo(kind);
       expect(reduce(state, imHere, stops)).toBe(state);
     }
+  });
+});
+
+describe('automatic Arrival', () => {
+  it("advances each current Puzzle to that Stop's existing Arrival screen", () => {
+    const list = screens(stops);
+    list.forEach((screen, at) => {
+      if (screen.kind !== 'puzzle') return;
+      const state = { at, boxes: 4 };
+      const next = reduce(state, { type: 'automaticArrival', stopId: stops[screen.stop].id }, stops);
+      expect(list[next.at]).toEqual({ kind: 'arrival', stop: screen.stop });
+      expect(next.boxes).toBe(4);
+    });
+  });
+
+  it('does nothing on any screen but a Puzzle', () => {
+    for (const kind of ['welcome', 'mission', 'arrival', 'reveal', 'headedToLast', 'lastStop', 'final']) {
+      const state = playTo(kind);
+      expect(reduce(state, automaticArrival, stops)).toBe(state);
+    }
+  });
+
+  it('rejects a callback for a stale Stop', () => {
+    const puzzle = playTo('puzzle');
+    expect(reduce(puzzle, { type: 'automaticArrival', stopId: stops[1].id }, stops)).toBe(puzzle);
+  });
+
+  it('cannot advance twice when automatic and manual Arrival happen together', () => {
+    const puzzle = playTo('puzzle');
+    const automatic = reduce(puzzle, automaticArrival, stops);
+    const manual = reduce(puzzle, imHere, stops);
+
+    expect(reduce(automatic, automaticArrival, stops)).toBe(automatic);
+    expect(reduce(automatic, imHere, stops)).toBe(automatic);
+    expect(reduce(manual, automaticArrival, stops)).toBe(manual);
   });
 });
 
