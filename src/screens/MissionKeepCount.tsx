@@ -26,15 +26,19 @@ export function MissionKeepCount({ boxes, onSubtract, onAdd, onNext }: MissionKe
             <h1 className="w-full font-display text-[44px] font-extrabold leading-[1.05] text-ink">Keep a count</h1>
             <p className="w-full font-hand text-[40px] font-bold leading-none text-accent">one box at a time</p>
           </div>
-          {/* The red rings are a static demo of the counter; they blink in Polish. */}
+          {/* One pointer-transparent pulse per button demonstrates where to tap. */}
           <div className="relative h-[150px] w-full">
             <div className="absolute left-[47px] top-[30px]">
               <BoxesCounter count={boxes} onSubtract={onSubtract} onAdd={onAdd} />
             </div>
-            <div className="absolute left-[235px] top-[26px] h-[72px] w-[72px] rounded-full border-4 border-accent" />
-            <div className="absolute left-[231px] top-[22px] h-20 w-20 rounded-full border-[3px] border-accent opacity-40" />
-            <div className="absolute left-[43px] top-[26px] h-[72px] w-[72px] rounded-full border-4 border-accent" />
-            <div className="absolute left-[39px] top-[22px] h-20 w-20 rounded-full border-[3px] border-accent opacity-40" />
+            <div
+              aria-hidden="true"
+              className="motion-counter-ring motion-counter-ring-add pointer-events-none absolute left-[235px] top-[26px] h-[72px] w-[72px] rounded-full border-4 border-accent"
+            />
+            <div
+              aria-hidden="true"
+              className="motion-counter-ring pointer-events-none absolute left-[43px] top-[26px] h-[72px] w-[72px] rounded-full border-4 border-accent"
+            />
             <span className="absolute left-[29px] top-[110px] w-[100px] text-center font-hand text-[30px] font-bold leading-none text-accent">
               remove
             </span>

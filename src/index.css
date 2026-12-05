@@ -77,20 +77,24 @@
 /* Motion marks emotional changes, never delays a control or changes its layout. */
 .motion-screen {
   height: 100dvh;
-  animation: screen-enter 320ms ease-out both;
+  animation: screen-enter 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
 .motion-screen h1 {
-  animation: title-enter 380ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  animation: title-enter 500ms cubic-bezier(0.16, 0.8, 0.24, 1) both;
 }
 
 .motion-screen .font-hand {
   transform-origin: left center;
-  animation: hand-enter 460ms 50ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  animation: hand-enter 620ms 90ms cubic-bezier(0.18, 0.85, 0.25, 1.15) both;
+}
+
+.motion-screen p:not(.sr-only):not(.font-hand) {
+  animation: text-enter 480ms 120ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
 .motion-stagger {
-  animation: content-enter 360ms ease-out both;
+  animation: content-enter 520ms cubic-bezier(0.16, 0.8, 0.24, 1) both;
 }
 
 .motion-delay-1 {
@@ -110,17 +114,52 @@
 }
 
 .motion-disc {
-  animation: disc-enter 500ms cubic-bezier(0.18, 0.85, 0.3, 1.2) both;
+  animation:
+    disc-enter 580ms cubic-bezier(0.18, 0.85, 0.3, 1.2) both,
+    disc-breathe 6s 1100ms ease-in-out infinite;
 }
 
 .motion-card {
-  animation: card-enter 420ms 70ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  animation: card-enter 520ms 90ms cubic-bezier(0.16, 0.8, 0.24, 1) both;
 }
 
 .motion-ornament {
+  transform-origin: center;
   animation:
-    ornament-arrive 480ms ease-out both,
-    ornament-sway 7s 800ms ease-in-out infinite;
+    ornament-arrive 500ms cubic-bezier(0.18, 0.85, 0.3, 1.2) both,
+    ornament-spin 16s 700ms linear infinite;
+}
+
+.motion-flower {
+  transform-origin: center;
+  animation:
+    flower-enter 760ms cubic-bezier(0.16, 0.85, 0.25, 1.1) both,
+    flower-sway 9s 1100ms ease-in-out infinite;
+}
+
+.boxes-button {
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1.2);
+}
+
+.boxes-button-subtract:active {
+  transform: scale(0.86) rotate(-12deg);
+}
+
+.boxes-button-add:active {
+  transform: scale(0.86) rotate(12deg);
+}
+
+.boxes-value {
+  transform-origin: center;
+  animation: boxes-value-pop 360ms cubic-bezier(0.18, 0.85, 0.3, 1.2) both;
+}
+
+.motion-counter-ring {
+  animation: counter-ring-pulse 1.8s ease-out infinite;
+}
+
+.motion-counter-ring-add {
+  animation-delay: 450ms;
 }
 
 .motion-scrim {
@@ -142,27 +181,29 @@
 @keyframes screen-enter {
   from {
     opacity: 0;
+    filter: blur(4px);
   }
   to {
     opacity: 1;
+    filter: blur(0);
   }
 }
 
 @keyframes title-enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(18px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes hand-enter {
   from {
     opacity: 0;
-    transform: translateY(8px) rotate(-1.5deg) scale(0.96);
+    transform: translateY(16px) rotate(-3deg) scale(0.88);
   }
   to {
     opacity: 1;
@@ -170,14 +211,25 @@
   }
 }
 
-@keyframes content-enter {
+@keyframes text-enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -210,10 +262,20 @@
   }
 }
 
+@keyframes disc-breathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  50% {
+    transform: scale(1.02) rotate(1deg);
+  }
+}
+
 @keyframes card-enter {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translateY(20px) scale(0.96);
   }
   to {
     opacity: 1;
@@ -224,19 +286,65 @@
 @keyframes ornament-arrive {
   from {
     opacity: 0;
+    transform: scale(0) rotate(-90deg);
   }
   to {
     opacity: 1;
+    transform: scale(1) rotate(0);
   }
 }
 
-@keyframes ornament-sway {
+@keyframes ornament-spin {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes flower-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.65) rotate(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+
+@keyframes flower-sway {
   0%,
   100% {
-    transform: translateY(0) rotate(0);
+    transform: translateY(0) rotate(-1deg);
   }
   50% {
-    transform: translateY(-2px) rotate(1.5deg);
+    transform: translateY(-3px) rotate(2deg);
+  }
+}
+
+@keyframes boxes-value-pop {
+  0% {
+    transform: scale(0.78) rotate(-4deg);
+  }
+  55% {
+    transform: scale(1.12) rotate(2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes counter-ring-pulse {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.92);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
   }
 }
 
@@ -290,16 +398,28 @@
   .motion-screen,
   .motion-screen h1,
   .motion-screen .font-hand,
+  .motion-screen p:not(.sr-only):not(.font-hand),
   .motion-stagger,
   .motion-control,
   .motion-pointer,
   .motion-disc,
   .motion-card,
   .motion-ornament,
+  .motion-flower,
+  .motion-counter-ring,
+  .boxes-value,
   .motion-scrim,
   .motion-modal,
   .motion-final-disc,
   .motion-final-number {
     animation: none !important;
+  }
+
+  .boxes-button {
+    transition: none !important;
+  }
+
+  .boxes-button:active {
+    transform: none !important;
   }
 }

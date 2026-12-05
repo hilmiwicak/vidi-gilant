@@ -56,7 +56,7 @@ export function OrnamentBox({
 }) {
   return (
     <div
-      className="motion-ornament absolute"
+      className="motion-flower absolute"
       style={{ left: x, ...(bottom !== undefined ? { bottom } : { top: y ?? 0 }) }}
     >
       {children}

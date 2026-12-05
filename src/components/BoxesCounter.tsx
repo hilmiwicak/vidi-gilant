@@ -17,11 +17,11 @@ export function BoxesCounter({ count, onSubtract, onAdd }: BoxesCounterProps) {
         type="button"
         onClick={onSubtract}
         aria-label="One box less"
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-ink text-on-ink"
+        className="boxes-button boxes-button-subtract flex h-14 w-14 items-center justify-center rounded-full bg-ink text-on-ink"
       >
         <Icon name="remove" size={28} />
       </button>
-      <div className="flex w-[124px] items-center justify-center gap-2">
+      <div key={count} className="boxes-value flex w-[124px] items-center justify-center gap-2">
         <Icon name="takeout_dining" size={24} />
         <span className="text-xl font-bold">
           {count} {count === 1 ? 'box' : 'boxes'}
@@ -31,7 +31,7 @@ export function BoxesCounter({ count, onSubtract, onAdd }: BoxesCounterProps) {
         type="button"
         onClick={onAdd}
         aria-label="One box more"
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-ink text-on-ink"
+        className="boxes-button boxes-button-add flex h-14 w-14 items-center justify-center rounded-full bg-ink text-on-ink"
       >
         <Icon name="add" size={28} />
       </button>
