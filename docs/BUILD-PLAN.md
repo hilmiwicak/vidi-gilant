@@ -40,7 +40,7 @@ Finalize the three Stops and their Puzzles and Clues in [STOP.md](./STOP.md). Sc
 
 ## Checklists (to write properly once content exists)
 
-**Dinner reservation:** reserve Supagetti, Prapanca by Monday, 30 November 2026. See the reminder at the end of [STOP.md](./STOP.md).
+**Dinner reservation:** reserve Salt & Sizzle by Monday, 30 November 2026. See the reminder at the end of [STOP.md](./STOP.md).
 
 **One week before:** both phones on the latest iOS; both install modes tested; real coordinates, photos, outlines and Codes in place; media compressed and under 25 MiB; full rehearsal, including departure from Karang Tengah and travel through all three Stops; service worker update tested.
 

@@ -3,7 +3,7 @@ import { reveals } from './reveals';
 import { coldMoo, lot17, stops, supagetti } from './stops';
 
 describe('Hunt Stops', () => {
-  it('keeps the fixed dinner-first Hunt order and ends at Cold Moo', () => {
+  it('keeps the fixed dinner-first Hunt order and ends at Winglok', () => {
     expect(stops).toEqual([supagetti, lot17, coldMoo]);
     expect(stops.at(-1)).toBe(coldMoo);
   });

@@ -19,7 +19,7 @@ export type Screen =
   | { kind: 'lastStop'; stage: LastStopStage }
   | { kind: 'final' };
 
-/** Dinner comes first; Cold Moo's Reveal leads into the three closing Stages. */
+/** Dinner comes first; Winglok's Reveal leads into the three closing Stages. */
 export function screens(stops: readonly Stop[]): Screen[] {
   const list: Screen[] = welcomeStages.map((stage): Screen => ({ kind: 'welcome', stage }));
   list.push(...missionStages.map((stage): Screen => ({ kind: 'mission', stage })));

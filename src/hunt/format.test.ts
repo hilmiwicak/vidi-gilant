@@ -5,11 +5,11 @@ import { formatDistance, shortStopName } from './format';
 describe('shortStopName', () => {
   it('keeps the name before the first comma', () => {
     expect(shortStopName('Lot 17 parking lot, SCBD')).toBe('Lot 17 parking lot');
-    expect(shortStopName('Cold Moo, Dharmawangsa')).toBe('Cold Moo');
+    expect(shortStopName('Winglok, Bintaro')).toBe('Winglok');
   });
 
   it('keeps a name without a comma whole', () => {
-    expect(shortStopName('Supagetti')).toBe('Supagetti');
+    expect(shortStopName('Salt & Sizzle')).toBe('Salt & Sizzle');
   });
 
   it('gives every Placeholder Stop a non-empty short name', () => {

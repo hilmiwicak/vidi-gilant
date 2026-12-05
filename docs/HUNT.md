@@ -4,7 +4,7 @@ Read [GLOSSARY.md](../GLOSSARY.md) first. This file covers rules the glossary le
 
 ## Flow
 
-Welcome, Mission, then "Kita dinner dulu ya baru muter-muter". The fixed order is dinner (Supagetti), Lot 17, then Cold Moo. Every Stop shows Puzzle and Pointer, Arrival, then Reveal. After Cold Moo's Reveal, the three Last-Stop congratulation Stages lead to the Final Boxes Total. There is no Puzzle after Cold Moo.
+Welcome, Mission, then "Kita dinner dulu ya baru muter-muter". The fixed order is dinner (Salt & Sizzle), Lot 17, then Winglok. Every Stop shows Puzzle and Pointer, Arrival, then Reveal. After Winglok's Reveal, the three Last-Stop congratulation Stages lead to the Final Boxes Total. There is no Puzzle after Winglok.
 
 Each Stop owns the Puzzle that leads to it. The Welcome shows Puzzle 1, Stop 1's Reveal is followed by Puzzle 2, and so on.
 
@@ -54,7 +54,7 @@ Each Reveal frame has a handwritten heading (draft), one card, and "Continue". T
 
 ## Stops
 
-- The Hunt uses the fixed sequence in [STOP.md](./STOP.md): Supagetti dinner, Lot 17, then Cold Moo.
+- The Hunt uses the fixed sequence in [STOP.md](./STOP.md): Salt & Sizzle dinner, Lot 17, then Winglok.
 - Each Stop must work at the hour she reaches it: reachable and safe, something lit or recognisable for the reference photo, and it does not need to be open.
 - Keep the post-dinner Hunt to about 2.5 to 3 hours.
 

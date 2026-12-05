@@ -5,7 +5,7 @@ A birthday scavenger hunt played on her phone. She starts with a planned dinner,
 ## Language
 
 **Hunt**:
-The whole birthday experience, from the Welcome through dinner to Cold Moo and the Final Boxes Total.
+The whole birthday experience, from the Welcome through dinner to Winglok and the Final Boxes Total.
 _Avoid_: Game, quest, tour, route, treasure hunt
 
 **Welcome**:
@@ -17,7 +17,7 @@ One tap-to-advance frame inside a screen, shown on its own before the next one. 
 _Avoid_: Step, beat, slide, page
 
 **Stop**:
-A significant place she must physically reach. The Hunt has one fixed sequence: dinner, Lot 17, then Cold Moo.
+A significant place she must physically reach. The Hunt has one fixed sequence: dinner, Lot 17, then Winglok.
 _Avoid_: Checkpoint, location, waypoint, station
 
 **Puzzle**:

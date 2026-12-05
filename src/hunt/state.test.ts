@@ -68,7 +68,7 @@ describe('Arrival and progression', () => {
     expect(reduce(puzzle, { type: 'codeArrival', stopId: stops[1].id }, stops)).toBe(puzzle);
   });
 
-  it('walks Cold Moo Reveal through all congratulation Stages to Final', () => {
+  it('walks Winglok Reveal through all congratulation Stages to Final', () => {
     const reveal = playTo('reveal', {
       at: screens(stops).findIndex((s) => s.kind === 'reveal' && s.stop === 2),
       boxes: 3,

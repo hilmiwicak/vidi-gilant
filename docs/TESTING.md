@@ -30,7 +30,7 @@ This is a manual visual comparison, not an automated test. The `.pen` file is no
 - Reveal playback and the Spotify embed
 - Camera capture, and the real Photo check
 - Service worker update path
-- The full Stop sequence: Supagetti dinner, Lot 17, then Cold Moo on real streets
+- The full Stop sequence: Salt & Sizzle dinner, Lot 17, then Winglok on real streets
 
 ### Permission and pointer checklist (real iPhone)
 

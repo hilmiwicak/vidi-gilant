@@ -1,7 +1,7 @@
 import type { Stop } from '../types';
 
-// Coordinates are placeholders. Replace each with its Capture here value on a scouting visit.
-// Photos, outlines and Codes are placeholders too: the files do not exist yet.
+// Dinner and Winglok coordinates were supplied by the owner. Confirm all three with Capture here.
+// Lot 17 coordinates and all photos, outlines, and per-Stop Codes remain placeholders.
 function stop(id: string, fields: Omit<Stop, 'id' | 'referencePhoto' | 'outlineImage'>): Stop {
   return {
     id,
@@ -24,28 +24,28 @@ export const lot17 = stop('lot-17', {
 });
 
 export const coldMoo = stop('cold-moo', {
-  name: 'Cold Moo, Dharmawangsa',
-  lat: -6.253226813726469,
-  lng: 106.80144366204998,
+  name: 'Winglok',
+  lat: -6.281909298674944,
+  lng: 106.70799655822546,
   puzzle: {
-    lead: 'Where did we go on our',
-    phrase: 'first ice cream date?',
-    clue: 'Kamu marah that day gara-gara aku telat wkwk.',
+    lead: 'tempat yang biasa kita beli makan',
+    phrase: 'kalo udah malem dan udah arah bintaro',
+    clue: 'haka dimsum enak',
   },
   code: 'PLACEHOLDER-COLD-MOO',
 });
 
 export const supagetti = stop('supagetti', {
-  name: 'Supagetti, Prapanca',
-  lat: -6.256024489702303,
-  lng: 106.80581875041308,
+  name: 'Salt & Sizzle',
+  lat: -6.2318104103690075,
+  lng: 106.81076726860871,
   puzzle: {
-    lead: 'What is the place that needs',
-    phrase: 'a reservation on Monday?',
-    clue: 'Italian and Japanese mix, near Daring Deli.',
+    lead: 'Where did you want me',
+    phrase: 'to book?',
+    clue: 'Harusnya kamu udh tau sih wkwk',
   },
-  code: 'PLACEHOLDER-SUPAGETTI',
+  code: 'PLACEHOLDER-DINNER',
 });
 
-/** The fixed dinner-first Hunt order. Cold Moo is the final Stop. */
+/** The fixed dinner-first Hunt order. Winglok is the final Stop. */
 export const stops: readonly Stop[] = [supagetti, lot17, coldMoo];

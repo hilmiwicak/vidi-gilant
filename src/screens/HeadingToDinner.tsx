@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon';
 import { OrnamentBox, Screen } from '../components/Screen';
 import type { CounterProps } from '../components/Screen';
 
-/** The dinner-first heading, shown before Supagetti's Puzzle. */
+/** The dinner-first heading, shown before Salt & Sizzle's Puzzle. */
 export function HeadingToDinner({ counter, onContinue }: { counter: CounterProps; onContinue: () => void }) {
   return (
     <Screen
