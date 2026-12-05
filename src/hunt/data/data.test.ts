@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { reveals } from './reveals';
-import { coldMoo, lot17, stops, supagetti } from './stops';
+import { lot17, saltAndSizzle, stops, winglok } from './stops';
 
 describe('Hunt Stops', () => {
   it('keeps the fixed dinner-first Hunt order and ends at Winglok', () => {
-    expect(stops).toEqual([supagetti, lot17, coldMoo]);
-    expect(stops.at(-1)).toBe(coldMoo);
+    expect(stops).toEqual([saltAndSizzle, lot17, winglok]);
+    expect(stops.at(-1)).toBe(winglok);
   });
 
   it('has unique Stop ids', () => {

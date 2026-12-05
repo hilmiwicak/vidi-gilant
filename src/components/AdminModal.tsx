@@ -122,7 +122,7 @@ export function AdminModal({
         {stops.map((item) => (
           <ButtonOutline
             key={item.id}
-            label={item.id === 'supagetti' ? 'Dinner' : item.name.split(',')[0]}
+            label={item.id === 'salt-sizzle' ? 'Dinner' : item.name.split(',')[0]}
             className="w-full"
             onClick={() => onJump(item.id)}
           />

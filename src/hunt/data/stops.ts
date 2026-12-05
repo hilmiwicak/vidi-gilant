@@ -23,7 +23,7 @@ export const lot17 = stop('lot-17', {
   code: 'PLACEHOLDER-LOT-17',
 });
 
-export const coldMoo = stop('cold-moo', {
+export const winglok = stop('winglok', {
   name: 'Winglok',
   lat: -6.281909298674944,
   lng: 106.70799655822546,
@@ -32,10 +32,10 @@ export const coldMoo = stop('cold-moo', {
     phrase: 'kalo udah malem dan udah arah bintaro',
     clue: 'haka dimsum enak',
   },
-  code: 'PLACEHOLDER-COLD-MOO',
+  code: 'PLACEHOLDER-WINGLOK',
 });
 
-export const supagetti = stop('supagetti', {
+export const saltAndSizzle = stop('salt-sizzle', {
   name: 'Salt & Sizzle',
   lat: -6.2318104103690075,
   lng: 106.81076726860871,
@@ -48,4 +48,4 @@ export const supagetti = stop('supagetti', {
 });
 
 /** The fixed dinner-first Hunt order. Winglok is the final Stop. */
-export const stops: readonly Stop[] = [supagetti, lot17, coldMoo];
+export const stops: readonly Stop[] = [saltAndSizzle, lot17, winglok];
