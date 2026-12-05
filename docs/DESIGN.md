@@ -4,7 +4,7 @@ Visual system and working rules for the Pencil (pen.dev) designs. Source file: [
 
 ## Direction
 
-Warm, playful, whimsical. Florals sparingly. High contrast and readable in sun glare and at night. Large type. Tap targets at least 56 px. Frame width: iPhone 390. The Pencil Stage frames are 844 high as the design reference, but the app fills the phone's dynamic viewport height instead (Safari on the test iPhone SE gives about 545 px; the installed app about 647 px). The implementation therefore compacts each frame to fit one viewport: the Pointer disc takes the leftover height, long Puzzles step down one type size, and a screen's content area scrolls only when it genuinely cannot fit (the long "before we eat" letter scrolls inside its card, with "Continue" kept below it). The Pencil frames have not been redrawn at this height, so treat the frames as the visual reference, not as pixel-accurate layout for a short phone.
+Warm, playful, whimsical. Florals sparingly. High contrast and readable in sun glare and at night. Large type. Tap targets at least 56 px. Frame width: iPhone 390. The Pencil Stage frames are 844 high as the design reference, but the app fills the phone's dynamic viewport height instead (Safari on the test iPhone SE gives about 545 px; the installed app about 647 px). The implementation therefore compacts each frame to fit one viewport: the Pointer disc takes the leftover height, long Puzzles step down one type size, and a screen's content area scrolls only when it genuinely cannot fit (the long final letter scrolls inside its card, with "Continue" kept below it). The Pencil frames have not been redrawn at this height, so treat the frames as the visual reference, not as pixel-accurate layout for a short phone.
 
 ## Colors
 

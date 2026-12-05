@@ -12,7 +12,7 @@ Mungkin kita berdua masih banyak kekurangan dan harus terus belajar satu sama la
 
 Maaf ya kalo kadonya atau hadiahnya masih banyak kekurangan. Let's get on to next year's chapter, shall we? I love you sayang🤍. Makan yuk.`;
 
-/** Last-Stop congratulation Stage 2, the approved "before we eat..." frame. */
+/** Last-Stop congratulation Stage 2, the final letter frame. */
 export function LastStopBeforeWeEat({ counter, onContinue }: { counter: CounterProps; onContinue: () => void }) {
   return (
     <Screen
@@ -26,7 +26,7 @@ export function LastStopBeforeWeEat({ counter, onContinue }: { counter: CounterP
       }
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 px-5 pb-4">
-        <h1 className="w-full shrink-0 font-hand text-[48px] font-bold leading-none text-accent">before we eat...</h1>
+        <h1 className="w-full shrink-0 font-hand text-[48px] font-bold leading-none text-accent">last few words.</h1>
         <div className="motion-card flex min-h-0 flex-1 flex-col overflow-y-auto rounded-control bg-surface p-5 ring-2 ring-ink ring-inset">
           <p className="w-full whitespace-pre-line font-body text-[18px] leading-[1.3] text-ink">{wording}</p>
         </div>
